@@ -417,6 +417,76 @@ export default function EventFormPage() {
             </CardContent>
           </Card>
 
+          {/* Background Music */}
+          <Card className="rounded-2xl border-stone-100 shadow-sm">
+            <CardHeader>
+              <CardTitle className="font-serif text-xl flex items-center gap-2">
+                <Music className="w-5 h-5" />
+                Música de Fondo
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <input
+                type="file"
+                ref={audioInputRef}
+                onChange={handleAudioUpload}
+                accept="audio/*"
+                className="hidden"
+              />
+              
+              {audioPreview ? (
+                <div className="bg-stone-50 rounded-xl p-4">
+                  <audio ref={audioPlayerRef} src={audioPreview} loop />
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-testid="play-pause-btn"
+                        onClick={togglePlayPause}
+                        className="rounded-full w-10 h-10 p-0"
+                      >
+                        {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                      </Button>
+                      <div>
+                        <p className="text-stone-700 font-medium">Música cargada</p>
+                        <p className="text-xs text-stone-500">Se reproducirá cuando los invitados abran la invitación</p>
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      data-testid="remove-audio-btn"
+                      onClick={removeAudio}
+                      className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-full"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  data-testid="upload-audio-area"
+                  className="upload-area cursor-pointer"
+                  onClick={() => audioInputRef.current?.click()}
+                >
+                  <Music className="w-12 h-12 text-stone-400 mb-4" />
+                  <p className="text-stone-600 font-medium mb-1">
+                    Haz clic para subir música
+                  </p>
+                  <p className="text-sm text-stone-500">
+                    Se reproducirá cuando abran la invitación
+                  </p>
+                  <p className="text-xs text-stone-400 mt-2">
+                    MP3, WAV, OGG hasta 15MB
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Messages */}
           <Card className="rounded-2xl border-stone-100 shadow-sm">
             <CardHeader>
