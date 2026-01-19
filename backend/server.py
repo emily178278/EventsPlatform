@@ -52,6 +52,7 @@ class EventCreate(BaseModel):
     couple_names: str = ""
     congratulations_message: str = "¡Gracias por confirmar tu asistencia! Los esperamos con mucha ilusión."
     decline_message: str = "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!"
+    background_music: str = ""  # Base64 audio file
 
 class EventUpdate(BaseModel):
     name: Optional[str] = None
@@ -64,6 +65,7 @@ class EventUpdate(BaseModel):
     couple_names: Optional[str] = None
     congratulations_message: Optional[str] = None
     decline_message: Optional[str] = None
+    background_music: Optional[str] = None
 
 class Event(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -78,6 +80,7 @@ class Event(BaseModel):
     couple_names: str = ""
     congratulations_message: str = "¡Gracias por confirmar tu asistencia! Los esperamos con mucha ilusión."
     decline_message: str = "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!"
+    background_music: str = ""
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class GuestCreate(BaseModel):
@@ -143,7 +146,8 @@ async def create_event(event_data: EventCreate):
         invitation_image=event_data.invitation_image,
         couple_names=event_data.couple_names,
         congratulations_message=event_data.congratulations_message,
-        decline_message=event_data.decline_message
+        decline_message=event_data.decline_message,
+        background_music=event_data.background_music
     )
     doc = event.model_dump()
     await db.events.insert_one(doc)
