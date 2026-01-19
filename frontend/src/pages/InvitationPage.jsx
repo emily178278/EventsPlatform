@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
-import { Calendar, Clock, MapPin, Gift, ExternalLink, Users, Check, X, Heart } from "lucide-react";
+import { Calendar, Clock, MapPin, Gift, ExternalLink, Users, Check, X, Heart, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,9 @@ export default function InvitationPage() {
   const [invitation, setInvitation] = useState(null);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [showMusicPrompt, setShowMusicPrompt] = useState(false);
+  const audioRef = useRef(null);
 
   const [rsvpForm, setRsvpForm] = useState({
     attending: null,
