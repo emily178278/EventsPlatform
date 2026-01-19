@@ -56,12 +56,16 @@ export default function EventFormPage() {
         password: "", // Don't show existing password
         couple_names: event.couple_names || "",
         invitation_image: event.invitation_image || "",
+        background_music: event.background_music || "",
         congratulations_message: event.congratulations_message || "",
         decline_message: event.decline_message || "",
         registry: event.registry || []
       });
       if (event.invitation_image) {
         setImagePreview(event.invitation_image);
+      }
+      if (event.background_music) {
+        setAudioPreview(event.background_music);
       }
     } catch (error) {
       toast.error("Error al cargar el evento");
