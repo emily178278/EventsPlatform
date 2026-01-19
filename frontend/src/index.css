@@ -37,10 +37,10 @@
     }
     body {
         @apply bg-background text-foreground;
-        font-family: 'Manrope', sans-serif;
+        font-family: 'Playfair Display', Georgia, serif;
     }
-    h1, h2, h3, h4, h5, h6 {
-        font-family: 'Playfair Display', serif;
+    h1, h2, h3, h4, h5, h6, p, span, label, button, input, textarea, select, a, td, th {
+        font-family: 'Playfair Display', Georgia, serif;
     }
 }
 
