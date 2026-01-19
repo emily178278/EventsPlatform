@@ -16,9 +16,13 @@ export default function EventFormPage() {
   const { eventId } = useParams();
   const isEditing = !!eventId;
   const fileInputRef = useRef(null);
+  const audioInputRef = useRef(null);
+  const audioPlayerRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
+  const [audioPreview, setAudioPreview] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     date: "",
@@ -27,6 +31,7 @@ export default function EventFormPage() {
     password: "",
     couple_names: "",
     invitation_image: "",
+    background_music: "",
     congratulations_message: "¡Gracias por confirmar tu asistencia! Los esperamos con mucha ilusión.",
     decline_message: "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!",
     registry: []
