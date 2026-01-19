@@ -104,6 +104,43 @@ export default function EventFormPage() {
     }
   };
 
+  const handleAudioUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 15 * 1024 * 1024) {
+        toast.error("El archivo de audio no debe superar 15MB");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAudioPreview(reader.result);
+        setFormData(prev => ({ ...prev, background_music: reader.result }));
+        toast.success("Música cargada correctamente");
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const togglePlayPause = () => {
+    if (audioPlayerRef.current) {
+      if (isPlaying) {
+        audioPlayerRef.current.pause();
+      } else {
+        audioPlayerRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const removeAudio = () => {
+    setAudioPreview(null);
+    setFormData(prev => ({ ...prev, background_music: "" }));
+    setIsPlaying(false);
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.pause();
+    }
+  };
+
   const addRegistryItem = () => {
     setFormData(prev => ({
       ...prev,
