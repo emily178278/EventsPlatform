@@ -153,8 +153,68 @@ export default function InvitationPage() {
   const { guest, event } = invitation;
   const hasResponded = guest.rsvp_status !== "pending";
 
+  // Music prompt overlay
+  if (showMusicPrompt && event.background_music) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
+        <audio ref={audioRef} src={event.background_music} loop />
+        <Card className="max-w-md w-full rounded-2xl text-center animate-scale-in overflow-hidden">
+          <CardContent className="p-8">
+            <div className="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Volume2 className="w-8 h-8 text-stone-600" />
+            </div>
+            <h2 className="text-2xl font-serif text-stone-900 mb-2">
+              {event.name}
+            </h2>
+            <p className="text-stone-500 mb-6">
+              Esta invitación tiene música de fondo. ¿Te gustaría escucharla?
+            </p>
+            <div className="flex flex-col gap-3">
+              <Button
+                data-testid="start-with-music-btn"
+                onClick={startWithMusic}
+                className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full py-4"
+              >
+                <Volume2 className="w-4 h-4 mr-2" />
+                Sí, con música
+              </Button>
+              <Button
+                data-testid="start-without-music-btn"
+                variant="outline"
+                onClick={startWithoutMusic}
+                className="w-full rounded-full py-4"
+              >
+                <VolumeX className="w-4 h-4 mr-2" />
+                Sin música
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#FAFAF9]">
+      {/* Background Music Audio Element */}
+      {event.background_music && (
+        <audio ref={audioRef} src={event.background_music} loop />
+      )}
+
+      {/* Music Control Button - Fixed Position */}
+      {event.background_music && (
+        <button
+          data-testid="music-toggle-btn"
+          onClick={toggleMusic}
+          className="fixed bottom-6 right-6 z-50 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-stone-50 transition-colors border border-stone-200"
+        >
+          {isMusicPlaying ? (
+            <Volume2 className="w-5 h-5 text-stone-700" />
+          ) : (
+            <VolumeX className="w-5 h-5 text-stone-400" />
+          )}
+        </button>
+      )}
       {/* Hero Section with Invitation Image */}
       <div className="relative">
         {event.invitation_image ? (
