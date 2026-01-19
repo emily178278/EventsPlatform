@@ -174,10 +174,28 @@ export default function EventDashboard() {
     }
   };
 
-  const copyLink = (uniqueLink) => {
+  const copyLink = async (uniqueLink) => {
     const link = `${FRONTEND_URL}/invitacion/${uniqueLink}`;
-    navigator.clipboard.writeText(link);
-    toast.success("Link copiado al portapapeles");
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success("Link copiado al portapapeles");
+    } catch (err) {
+      // Fallback for environments where clipboard API is not available
+      const textArea = document.createElement("textarea");
+      textArea.value = link;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-999999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        toast.success("Link copiado al portapapeles");
+      } catch (e) {
+        toast.info(`Link: ${link}`);
+      }
+      document.body.removeChild(textArea);
+    }
   };
 
   const handleExportCSV = async () => {
