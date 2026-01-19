@@ -38,6 +38,38 @@ export default function InvitationPage() {
     fetchInvitation();
   }, [uniqueLink]);
 
+  useEffect(() => {
+    // Show music prompt if event has background music
+    if (invitation?.event?.background_music) {
+      setShowMusicPrompt(true);
+    }
+  }, [invitation]);
+
+  const toggleMusic = () => {
+    if (audioRef.current) {
+      if (isMusicPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play().catch(() => {
+          // Autoplay blocked, user needs to interact first
+        });
+      }
+      setIsMusicPlaying(!isMusicPlaying);
+    }
+  };
+
+  const startWithMusic = () => {
+    setShowMusicPrompt(false);
+    if (audioRef.current) {
+      audioRef.current.play().catch(() => {});
+      setIsMusicPlaying(true);
+    }
+  };
+
+  const startWithoutMusic = () => {
+    setShowMusicPrompt(false);
+  };
+
   const fetchInvitation = async () => {
     try {
       const response = await axios.get(`${API}/invitation/${uniqueLink}`);
