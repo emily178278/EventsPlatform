@@ -1,34 +1,119 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* App-specific styles */
+
+/* Card hover effect */
+.card-hover {
+    @apply transition-all duration-300;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.card-hover:hover {
+    @apply -translate-y-1 shadow-lg;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+/* Button pill style */
+.btn-pill {
+    @apply rounded-full px-8 py-3 transition-all duration-300;
 }
 
-.App-link {
-    color: #61dafb;
+.btn-pill:hover {
+    @apply -translate-y-0.5 shadow-lg;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+/* Invitation image container */
+.invitation-container {
+    max-width: 100%;
+    aspect-ratio: 6628 / 4649;
+}
+
+/* Sidebar styles */
+.sidebar {
+    @apply bg-stone-50 border-r border-stone-200 min-h-screen;
+}
+
+/* Table styles */
+.guest-table th {
+    @apply text-left font-medium text-stone-500 uppercase text-xs tracking-wider py-3 px-4;
+}
+
+.guest-table td {
+    @apply py-4 px-4 border-b border-stone-100;
+}
+
+.guest-table tr:hover td {
+    @apply bg-stone-50;
+}
+
+/* Form label style */
+.form-label {
+    @apply text-sm font-medium text-stone-600 uppercase tracking-wide mb-2;
+}
+
+/* Link copy button */
+.link-copy {
+    @apply flex items-center gap-2 bg-stone-100 rounded-full px-4 py-2 text-sm;
+    @apply hover:bg-stone-200 transition-colors cursor-pointer;
+}
+
+/* Empty state */
+.empty-state {
+    @apply text-center py-16 text-stone-500;
+}
+
+/* Stat card */
+.stat-card {
+    @apply bg-white rounded-2xl p-6 shadow-sm border border-stone-100;
+}
+
+.stat-card-value {
+    @apply text-4xl font-serif font-bold text-stone-900;
+}
+
+.stat-card-label {
+    @apply text-sm text-stone-500 uppercase tracking-wide mt-1;
+}
+
+/* Filter tabs */
+.filter-tab {
+    @apply px-4 py-2 rounded-full text-sm transition-all;
+}
+
+.filter-tab.active {
+    @apply bg-stone-900 text-white;
+}
+
+.filter-tab:not(.active) {
+    @apply bg-stone-100 text-stone-600 hover:bg-stone-200;
+}
+
+/* Modal overlay */
+.modal-overlay {
+    @apply fixed inset-0 bg-black/50 backdrop-blur-sm z-50;
+}
+
+/* Invitation page split layout */
+.invitation-split {
+    @apply grid grid-cols-1 lg:grid-cols-2 min-h-screen;
+}
+
+.invitation-image-side {
+    @apply relative overflow-hidden bg-stone-100;
+}
+
+.invitation-form-side {
+    @apply flex items-center justify-center p-8 lg:p-16 bg-white;
+}
+
+/* Registry card */
+.registry-card {
+    @apply bg-white rounded-xl p-4 border border-stone-200 hover:shadow-md transition-shadow;
+}
+
+/* File upload area */
+.upload-area {
+    @apply border-2 border-dashed border-stone-300 rounded-2xl p-8;
+    @apply hover:border-stone-400 transition-colors cursor-pointer;
+    @apply flex flex-col items-center justify-center text-center;
+}
+
+.upload-area.dragover {
+    @apply border-primary bg-primary/5;
 }

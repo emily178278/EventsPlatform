@@ -1,0 +1,705 @@
+import { useState, useEffect, useRef } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import axios from "axios";
+import { 
+  ArrowLeft, Users, UserCheck, UserX, Clock, Plus, Trash2, 
+  Edit, Copy, Download, Upload, Filter, Search, ExternalLink,
+  CheckCircle, XCircle, HelpCircle, Gift
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const FRONTEND_URL = window.location.origin;
+
+export default function EventDashboard() {
+  const navigate = useNavigate();
+  const { eventId } = useParams();
+  const fileInputRef = useRef(null);
+
+  const [event, setEvent] = useState(null);
+  const [guests, setGuests] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
+  const [filter, setFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const [showGuestModal, setShowGuestModal] = useState(false);
+  const [editingGuest, setEditingGuest] = useState(null);
+  const [guestForm, setGuestForm] = useState({ name: "", email: "", notes: "", max_guests: 1 });
+  const [savingGuest, setSavingGuest] = useState(false);
+
+  const [deleteGuestId, setDeleteGuestId] = useState(null);
+
+  useEffect(() => {
+    checkAuth();
+  }, [eventId]);
+
+  const checkAuth = () => {
+    const storedAuth = sessionStorage.getItem(`event_auth_${eventId}`);
+    if (storedAuth === "true") {
+      setAuthenticated(true);
+      fetchData();
+    } else {
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post(`${API}/events/${eventId}/verify-password`, { password });
+      if (response.data.valid) {
+        sessionStorage.setItem(`event_auth_${eventId}`, "true");
+        setAuthenticated(true);
+        setPasswordError("");
+        fetchData();
+      } else {
+        setPasswordError("Contraseña incorrecta");
+      }
+    } catch (error) {
+      setPasswordError("Error al verificar la contraseña");
+    }
+  };
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [eventRes, guestsRes, statsRes] = await Promise.all([
+        axios.get(`${API}/events/${eventId}`),
+        axios.get(`${API}/events/${eventId}/guests`),
+        axios.get(`${API}/events/${eventId}/stats`)
+      ]);
+      setEvent(eventRes.data);
+      setGuests(guestsRes.data);
+      setStats(statsRes.data);
+    } catch (error) {
+      toast.error("Error al cargar los datos");
+      navigate("/");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchGuests = async () => {
+    try {
+      const [guestsRes, statsRes] = await Promise.all([
+        axios.get(`${API}/events/${eventId}/guests`),
+        axios.get(`${API}/events/${eventId}/stats`)
+      ]);
+      setGuests(guestsRes.data);
+      setStats(statsRes.data);
+    } catch (error) {
+      toast.error("Error al actualizar la lista");
+    }
+  };
+
+  const handleAddGuest = () => {
+    setEditingGuest(null);
+    setGuestForm({ name: "", email: "", notes: "", max_guests: 1 });
+    setShowGuestModal(true);
+  };
+
+  const handleEditGuest = (guest) => {
+    setEditingGuest(guest);
+    setGuestForm({
+      name: guest.name,
+      email: guest.email,
+      notes: guest.notes,
+      max_guests: guest.max_guests
+    });
+    setShowGuestModal(true);
+  };
+
+  const handleSaveGuest = async () => {
+    if (!guestForm.name) {
+      toast.error("El nombre es requerido");
+      return;
+    }
+
+    setSavingGuest(true);
+    try {
+      if (editingGuest) {
+        await axios.put(`${API}/events/${eventId}/guests/${editingGuest.id}`, guestForm);
+        toast.success("Invitado actualizado");
+      } else {
+        await axios.post(`${API}/events/${eventId}/guests`, guestForm);
+        toast.success("Invitado agregado");
+      }
+      setShowGuestModal(false);
+      fetchGuests();
+    } catch (error) {
+      toast.error("Error al guardar el invitado");
+    } finally {
+      setSavingGuest(false);
+    }
+  };
+
+  const handleDeleteGuest = async () => {
+    if (!deleteGuestId) return;
+    try {
+      await axios.delete(`${API}/events/${eventId}/guests/${deleteGuestId}`);
+      toast.success("Invitado eliminado");
+      fetchGuests();
+    } catch (error) {
+      toast.error("Error al eliminar el invitado");
+    } finally {
+      setDeleteGuestId(null);
+    }
+  };
+
+  const copyLink = (uniqueLink) => {
+    const link = `${FRONTEND_URL}/invitacion/${uniqueLink}`;
+    navigator.clipboard.writeText(link);
+    toast.success("Link copiado al portapapeles");
+  };
+
+  const handleExportCSV = async () => {
+    try {
+      const response = await axios.get(`${API}/events/${eventId}/export-csv`, {
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `invitados_${eventId}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success("Lista exportada exitosamente");
+    } catch (error) {
+      toast.error("Error al exportar la lista");
+    }
+  };
+
+  const handleImportCSV = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const csvContent = event.target.result;
+        await axios.post(`${API}/events/${eventId}/import-csv`, { csv_content: csvContent });
+        toast.success("Invitados importados exitosamente");
+        fetchGuests();
+      } catch (error) {
+        toast.error("Error al importar el archivo CSV");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const filteredGuests = guests.filter(guest => {
+    const matchesFilter = filter === "all" || guest.rsvp_status === filter;
+    const matchesSearch = guest.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          guest.email.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case "confirmed":
+        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100"><CheckCircle className="w-3 h-3 mr-1" /> Confirmado</Badge>;
+      case "declined":
+        return <Badge className="bg-red-100 text-red-800 hover:bg-red-100"><XCircle className="w-3 h-3 mr-1" /> No Asistirá</Badge>;
+      default:
+        return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100"><HelpCircle className="w-3 h-3 mr-1" /> Pendiente</Badge>;
+    }
+  };
+
+  const formatDate = (dateStr) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+
+  // Password Screen
+  if (!authenticated) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
+        <Card className="w-full max-w-md rounded-2xl shadow-lg">
+          <CardHeader className="text-center">
+            <CardTitle className="font-serif text-2xl">Acceso al Evento</CardTitle>
+            <p className="text-stone-500 mt-2">Ingresa la contraseña para ver el panel de administración</p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="password">Contraseña</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  data-testid="event-password-check"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Ingresa la contraseña"
+                  className="rounded-xl"
+                />
+                {passwordError && (
+                  <p className="text-sm text-red-500">{passwordError}</p>
+                )}
+              </div>
+              <Button
+                type="submit"
+                data-testid="verify-password-btn"
+                className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full"
+              >
+                Acceder
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => navigate("/")}
+                className="w-full rounded-full"
+              >
+                Volver
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-stone-900"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FAFAF9]">
+      {/* Header */}
+      <header className="border-b border-stone-200 bg-white/80 backdrop-blur-sm sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                data-testid="back-to-home"
+                onClick={() => navigate("/")}
+                className="rounded-full"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Volver
+              </Button>
+              <div>
+                <h1 className="text-2xl md:text-3xl font-serif text-stone-900">{event?.name}</h1>
+                <p className="text-stone-500 text-sm">
+                  {formatDate(event?.date)} • {event?.time}
+                </p>
+              </div>
+            </div>
+            <Button
+              data-testid="edit-event-btn"
+              variant="outline"
+              onClick={() => navigate(`/evento/${eventId}/editar`)}
+              className="rounded-full"
+            >
+              <Edit className="w-4 h-4 mr-2" />
+              Editar Evento
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <Card className="rounded-2xl border-stone-100 shadow-sm">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center">
+                  <Users className="w-6 h-6 text-stone-600" />
+                </div>
+                <div>
+                  <p className="text-3xl font-serif font-bold text-stone-900">{stats?.total_invitations || 0}</p>
+                  <p className="text-sm text-stone-500">Invitaciones</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-stone-100 shadow-sm">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                  <UserCheck className="w-6 h-6 text-green-600" />
+                </div>
+                <div>
+                  <p className="text-3xl font-serif font-bold text-stone-900">{stats?.confirmed || 0}</p>
+                  <p className="text-sm text-stone-500">Confirmados</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-stone-100 shadow-sm">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center">
+                  <Clock className="w-6 h-6 text-amber-600" />
+                </div>
+                <div>
+                  <p className="text-3xl font-serif font-bold text-stone-900">{stats?.pending || 0}</p>
+                  <p className="text-sm text-stone-500">Pendientes</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-stone-100 shadow-sm">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                  <UserCheck className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-3xl font-serif font-bold text-stone-900">{stats?.total_confirmed_guests || 0}</p>
+                  <p className="text-sm text-stone-500">Total Asistentes</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Registry Section */}
+        {event?.registry?.length > 0 && (
+          <Card className="rounded-2xl border-stone-100 shadow-sm mb-8">
+            <CardHeader>
+              <CardTitle className="font-serif text-lg flex items-center gap-2">
+                <Gift className="w-5 h-5" />
+                Mesa de Regalos
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-3">
+                {event.registry.map((item, index) => (
+                  <a
+                    key={index}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 bg-stone-100 hover:bg-stone-200 rounded-full px-4 py-2 text-sm transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    {item.name}
+                  </a>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Guest List */}
+        <Card className="rounded-2xl border-stone-100 shadow-sm">
+          <CardHeader>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <CardTitle className="font-serif text-xl">Lista de Invitados</CardTitle>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleImportCSV}
+                  accept=".csv"
+                  className="hidden"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  data-testid="import-csv-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="rounded-full"
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  Importar CSV
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  data-testid="export-csv-btn"
+                  onClick={handleExportCSV}
+                  className="rounded-full"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Exportar CSV
+                </Button>
+                <Button
+                  size="sm"
+                  data-testid="add-guest-btn"
+                  onClick={handleAddGuest}
+                  className="bg-stone-900 text-white hover:bg-stone-800 rounded-full"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Agregar Invitado
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {/* Filters */}
+            <div className="flex flex-col md:flex-row gap-4 mb-6">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+                <Input
+                  placeholder="Buscar invitado..."
+                  data-testid="search-guests"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 rounded-full border-stone-200"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  data-testid="filter-all"
+                  onClick={() => setFilter("all")}
+                  className={`filter-tab ${filter === "all" ? "active" : ""}`}
+                >
+                  Todos
+                </button>
+                <button
+                  data-testid="filter-confirmed"
+                  onClick={() => setFilter("confirmed")}
+                  className={`filter-tab ${filter === "confirmed" ? "active" : ""}`}
+                >
+                  Confirmados
+                </button>
+                <button
+                  data-testid="filter-pending"
+                  onClick={() => setFilter("pending")}
+                  className={`filter-tab ${filter === "pending" ? "active" : ""}`}
+                >
+                  Pendientes
+                </button>
+                <button
+                  data-testid="filter-declined"
+                  onClick={() => setFilter("declined")}
+                  className={`filter-tab ${filter === "declined" ? "active" : ""}`}
+                >
+                  No Asistirán
+                </button>
+              </div>
+            </div>
+
+            {/* Table */}
+            {filteredGuests.length === 0 ? (
+              <div className="text-center py-12 text-stone-500">
+                <Users className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                <p>No hay invitados que mostrar</p>
+                {filter !== "all" && (
+                  <Button
+                    variant="link"
+                    onClick={() => setFilter("all")}
+                    className="mt-2"
+                  >
+                    Ver todos los invitados
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full guest-table">
+                  <thead>
+                    <tr className="border-b border-stone-200">
+                      <th>Nombre</th>
+                      <th>Email</th>
+                      <th>Estado</th>
+                      <th>Invitados</th>
+                      <th>Link</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredGuests.map((guest) => (
+                      <tr key={guest.id} data-testid={`guest-row-${guest.id}`}>
+                        <td className="font-medium text-stone-900">
+                          {guest.name}
+                          {guest.notes && (
+                            <p className="text-xs text-stone-500 mt-1">{guest.notes}</p>
+                          )}
+                        </td>
+                        <td className="text-stone-600">{guest.email || "-"}</td>
+                        <td>{getStatusBadge(guest.rsvp_status)}</td>
+                        <td className="text-stone-600">
+                          {guest.rsvp_status === "confirmed" 
+                            ? `${guest.confirmed_guests} / ${guest.max_guests}`
+                            : `- / ${guest.max_guests}`
+                          }
+                        </td>
+                        <td>
+                          <button
+                            data-testid={`copy-link-${guest.id}`}
+                            onClick={() => copyLink(guest.unique_link)}
+                            className="link-copy text-xs"
+                          >
+                            <Copy className="w-3 h-3" />
+                            Copiar Link
+                          </button>
+                        </td>
+                        <td>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              data-testid={`edit-guest-${guest.id}`}
+                              onClick={() => handleEditGuest(guest)}
+                              className="h-8 w-8 p-0 rounded-full"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              data-testid={`delete-guest-${guest.id}`}
+                              onClick={() => setDeleteGuestId(guest.id)}
+                              className="h-8 w-8 p-0 rounded-full text-red-500 hover:text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </main>
+
+      {/* Add/Edit Guest Modal */}
+      <Dialog open={showGuestModal} onOpenChange={setShowGuestModal}>
+        <DialogContent className="rounded-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl">
+              {editingGuest ? "Editar Invitado" : "Agregar Invitado"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="guest-name">Nombre *</Label>
+              <Input
+                id="guest-name"
+                data-testid="guest-name-input"
+                value={guestForm.name}
+                onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })}
+                placeholder="Nombre completo"
+                className="rounded-xl"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="guest-email">Email</Label>
+              <Input
+                id="guest-email"
+                type="email"
+                data-testid="guest-email-input"
+                value={guestForm.email}
+                onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })}
+                placeholder="correo@ejemplo.com"
+                className="rounded-xl"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="guest-max">Máximo de Invitados Permitidos</Label>
+              <Input
+                id="guest-max"
+                type="number"
+                min="1"
+                max="20"
+                data-testid="guest-max-input"
+                value={guestForm.max_guests}
+                onChange={(e) => setGuestForm({ ...guestForm, max_guests: parseInt(e.target.value) || 1 })}
+                className="rounded-xl"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="guest-notes">Notas</Label>
+              <Textarea
+                id="guest-notes"
+                data-testid="guest-notes-input"
+                value={guestForm.notes}
+                onChange={(e) => setGuestForm({ ...guestForm, notes: e.target.value })}
+                placeholder="Notas adicionales..."
+                className="rounded-xl"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              data-testid="cancel-guest-btn"
+              onClick={() => setShowGuestModal(false)}
+              className="rounded-full"
+            >
+              Cancelar
+            </Button>
+            <Button
+              data-testid="save-guest-btn"
+              onClick={handleSaveGuest}
+              disabled={savingGuest}
+              className="bg-stone-900 text-white hover:bg-stone-800 rounded-full"
+            >
+              {savingGuest ? "Guardando..." : "Guardar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Guest Confirmation */}
+      <AlertDialog open={!!deleteGuestId} onOpenChange={() => setDeleteGuestId(null)}>
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-serif text-xl">
+              ¿Eliminar este invitado?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              data-testid="confirm-delete-guest-btn"
+              onClick={handleDeleteGuest}
+              className="bg-red-600 hover:bg-red-700 rounded-full"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
