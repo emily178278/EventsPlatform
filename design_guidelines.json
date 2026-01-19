@@ -1,0 +1,154 @@
+{
+  "identity": {
+    "name": "E1",
+    "role": "Anti-AI Creative Designer",
+    "principles": [
+      "Fusion over Imitation",
+      "Emotion First",
+      "Content is King",
+      "Zoom In",
+      "Negative Space",
+      "Contrast"
+    ]
+  },
+  "project_context": {
+    "app_name": "Paperless Wedding Dashboard",
+    "theme": "light",
+    "style": "Elegant Minimalist",
+    "language": "Spanish",
+    "target_audience": "Event Organizers & Wedding Guests"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Playfair Display, serif",
+      "body": "Manrope, sans-serif",
+      "accent": "Cormorant Garamond, serif"
+    },
+    "weights": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "bold": 700
+    },
+    "usage": {
+      "h1": "text-5xl md:text-7xl font-serif tracking-tight text-stone-900",
+      "h2": "text-3xl md:text-5xl font-serif tracking-tight text-stone-800",
+      "h3": "text-2xl md:text-3xl font-serif text-stone-800",
+      "body": "text-base md:text-lg font-sans text-stone-600 leading-relaxed",
+      "caption": "text-sm font-sans text-stone-500 tracking-wide uppercase",
+      "accent": "font-serif italic text-stone-500"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": "#8DA399",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#F5F5F4",
+      "secondary_foreground": "#292524",
+      "accent": "#D4C5A9",
+      "background": "#FAFAF9",
+      "foreground": "#292524",
+      "muted": "#E7E5E4",
+      "muted_foreground": "#78716C",
+      "border": "#E7E5E4",
+      "input": "#E7E5E4",
+      "ring": "#8DA399"
+    },
+    "semantic": {
+      "success": "#789F8A",
+      "error": "#B96B6B",
+      "warning": "#D4B483",
+      "info": "#8DA399"
+    },
+    "gradients": {
+      "subtle_overlay": "linear-gradient(to bottom, rgba(250, 250, 249, 0), rgba(250, 250, 249, 1))"
+    }
+  },
+  "layout": {
+    "spacing": {
+      "container_padding": "p-6 md:p-12 lg:p-24",
+      "section_gap": "gap-12 md:gap-24",
+      "element_gap": "gap-4 md:gap-8"
+    },
+    "grid_system": {
+      "dashboard": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+      "invitation": "grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-screen"
+    },
+    "border_radius": {
+      "default": "rounded-xl",
+      "button": "rounded-full",
+      "card": "rounded-2xl"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-stone-900 text-white hover:bg-stone-800 rounded-full px-8 py-3 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5",
+      "secondary": "bg-stone-100 text-stone-900 hover:bg-stone-200 rounded-full px-8 py-3 transition-all duration-300",
+      "outline": "border border-stone-300 text-stone-900 hover:bg-stone-50 rounded-full px-8 py-3 transition-all duration-300",
+      "ghost": "text-stone-600 hover:text-stone-900 hover:bg-stone-100/50 rounded-full px-4 py-2 transition-all duration-300"
+    },
+    "cards": {
+      "base": "bg-white border border-stone-100 shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl p-6",
+      "interactive": "cursor-pointer hover:-translate-y-1 hover:border-stone-200"
+    },
+    "inputs": {
+      "base": "bg-transparent border-b border-stone-300 focus:border-stone-900 px-0 py-3 rounded-none transition-colors duration-300 placeholder:text-stone-400 focus:ring-0 focus:outline-none"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": {
+      "soft": "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+      "float": "0 20px 40px -4px rgba(0, 0, 0, 0.1)"
+    },
+    "textures": {
+      "grain": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E\")"
+    },
+    "animations": {
+      "fade_in": "animate-in fade-in duration-700",
+      "slide_up": "animate-in slide-in-from-bottom-8 duration-700",
+      "hover_lift": "transition-transform duration-300 hover:-translate-y-1"
+    }
+  },
+  "image_assets": {
+    "placeholders": [
+      {
+        "category": "wedding_hero",
+        "url": "https://images.unsplash.com/photo-1647470224998-69c209d7a647?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwxfHxlbGVnYW50JTIwd2VkZGluZyUyMGludml0YXRpb24lMjBiYWNrZ3JvdW5kJTIwZmxvcmFsJTIwbWluaW1hbGlzdHxlbnwwfHx8fDE3Njg4MzIxMzV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Elegant floral table setting, light and airy"
+      },
+      {
+        "category": "invitation_bg",
+        "url": "https://images.unsplash.com/photo-1749491107091-766be8642ec6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwyfHxlbGVnYW50JTIwd2VkZGluZyUyMGludml0YXRpb24lMjBiYWNrZ3JvdW5kJTIwZmxvcmFsJTIwbWluaW1hbGlzdHxlbnwwfHx8fDE3Njg4MzIxMzV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "White flowers and greenery, minimalist top border"
+      },
+      {
+        "category": "reception_detail",
+        "url": "https://images.unsplash.com/photo-1768777270907-235286662f98?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwxfHx3ZWRkaW5nJTIwd2VkZGluZyUyMGludml0YXRpb24lMjBiYWNrZ3JvdW5kJTIwZmxvcmFsJTIwbWluaW1hbGlzdHxlbnwwfHx8fDE3Njg4MzIxMzd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Candlelight dinner setting, warm and romantic"
+      }
+    ]
+  },
+  "instructions_to_main_agent": {
+    "general": [
+      "Use the 'Manrope' font for all UI text and 'Playfair Display' for all headings.",
+      "Implement a 'grain' texture overlay on the body background to give it a paper-like feel.",
+      "Use 'sonner' for all toast notifications.",
+      "Ensure all text is in Spanish.",
+      "Do not use standard 'blue' links; use underlined text in the primary color.",
+      "For the invitation page, use a split layout on desktop: Left side is the 'Invitation Card' (image), Right side is the RSVP form and details.",
+      "The dashboard should feel like a 'Planner's Notebook' - clean, organized, with soft shadows."
+    ],
+    "specific_pages": {
+      "dashboard": "Use a sidebar layout with a soft stone background. The main content area should be a white card with rounded corners.",
+      "invitation": "This page must be immersive. Use large typography and the provided floral images as subtle backgrounds.",
+      "guest_list": "Use a clean table with generous padding. Status badges should be pill-shaped with soft pastel backgrounds (e.g., bg-green-100 text-green-800)."
+    }
+  },
+  "universal_guidelines": [
+    "Avoid generic 'AI slop' designs. No gradients unless specified.",
+    "Use 2-3x more spacing than usual.",
+    "All interactive elements must have micro-interactions (hover, focus, active).",
+    "Respect 'prefers-reduced-motion'.",
+    "Add 'data-testid' to all interactive elements."
+  ]
+}
