@@ -566,6 +566,14 @@ export default function EventDashboard() {
                           {guest.notes && (
                             <p className="text-xs text-stone-500 mt-1">{guest.notes}</p>
                           )}
+                          {guest.congratulations_response && (
+                            <div className="mt-2 p-2 bg-amber-50 rounded-lg border border-amber-100">
+                              <p className="text-xs text-amber-800 flex items-start gap-1">
+                                <MessageCircle className="w-3 h-3 mt-0.5 flex-shrink-0" />
+                                <span className="italic">"{guest.congratulations_response}"</span>
+                              </p>
+                            </div>
+                          )}
                         </td>
                         <td className="text-stone-600">{guest.email || "-"}</td>
                         <td>{getStatusBadge(guest.rsvp_status)}</td>
