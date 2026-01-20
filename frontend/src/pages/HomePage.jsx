@@ -86,6 +86,49 @@ export default function HomePage() {
     });
   };
 
+  // Password Screen
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
+        <Card className="w-full max-w-md rounded-2xl shadow-lg">
+          <CardContent className="p-8">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Lock className="w-8 h-8 text-stone-600" />
+              </div>
+              <h1 className="text-2xl font-serif text-stone-900">Panel de Eventos</h1>
+              <p className="text-stone-500 mt-2">Ingresa la contraseña para acceder</p>
+            </div>
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="panel-password">Contraseña</Label>
+                <Input
+                  id="panel-password"
+                  type="password"
+                  data-testid="panel-password-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Ingresa la contraseña"
+                  className="rounded-xl"
+                />
+                {passwordError && (
+                  <p className="text-sm text-red-500">{passwordError}</p>
+                )}
+              </div>
+              <Button
+                type="submit"
+                data-testid="panel-login-btn"
+                className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full"
+              >
+                Acceder
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#FAFAF9]">
       {/* Header */}
