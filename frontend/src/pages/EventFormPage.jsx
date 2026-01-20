@@ -32,8 +32,8 @@ export default function EventFormPage() {
     couple_names: "",
     invitation_image: "",
     background_music: "",
-    congratulations_message: "¡Gracias por confirmar tu asistencia! Los esperamos con mucha ilusión.",
-    decline_message: "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!",
+    congratulations_message: "Thank you for confirming your attendance! We look forward to celebrating with you.",
+    decline_message: "We're sorry you can't make it. Wishing you all the best!",
     registry: []
   });
 
@@ -53,7 +53,7 @@ export default function EventFormPage() {
         date: event.date || "",
         time: event.time || "",
         location: event.location || { title: "", subtitle: "" },
-        password: "", // Don't show existing password
+        password: "",
         couple_names: event.couple_names || "",
         invitation_image: event.invitation_image || "",
         background_music: event.background_music || "",
@@ -68,7 +68,7 @@ export default function EventFormPage() {
         setAudioPreview(event.background_music);
       }
     } catch (error) {
-      toast.error("Error al cargar el evento");
+      toast.error("Error loading event");
       navigate("/");
     } finally {
       setLoading(false);
@@ -92,7 +92,7 @@ export default function EventFormPage() {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
-        toast.error("La imagen no debe superar 10MB");
+        toast.error("Image must not exceed 10MB");
         return;
       }
       const reader = new FileReader();
@@ -108,14 +108,14 @@ export default function EventFormPage() {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 15 * 1024 * 1024) {
-        toast.error("El archivo de audio no debe superar 15MB");
+        toast.error("Audio file must not exceed 15MB");
         return;
       }
       const reader = new FileReader();
       reader.onloadend = () => {
         setAudioPreview(reader.result);
         setFormData(prev => ({ ...prev, background_music: reader.result }));
-        toast.success("Música cargada correctamente");
+        toast.success("Music uploaded successfully");
       };
       reader.readAsDataURL(file);
     }
@@ -165,12 +165,12 @@ export default function EventFormPage() {
     e.preventDefault();
     
     if (!formData.name || !formData.date || !formData.time) {
-      toast.error("Por favor completa los campos requeridos");
+      toast.error("Please fill in the required fields");
       return;
     }
 
     if (!isEditing && !formData.password) {
-      toast.error("La contraseña es requerida para crear un evento");
+      toast.error("Password is required to create an event");
       return;
     }
 
@@ -178,21 +178,20 @@ export default function EventFormPage() {
     try {
       const payload = { ...formData };
       
-      // If editing and no new password provided, don't include it
       if (isEditing && !formData.password) {
         delete payload.password;
       }
 
       if (isEditing) {
         await axios.put(`${API}/events/${eventId}`, payload);
-        toast.success("Evento actualizado exitosamente");
+        toast.success("Event updated successfully");
       } else {
         await axios.post(`${API}/events`, payload);
-        toast.success("Evento creado exitosamente");
+        toast.success("Event created successfully");
       }
       navigate("/");
     } catch (error) {
-      toast.error(isEditing ? "Error al actualizar el evento" : "Error al crear el evento");
+      toast.error(isEditing ? "Error updating event" : "Error creating event");
     } finally {
       setLoading(false);
     }
@@ -219,10 +218,10 @@ export default function EventFormPage() {
             className="rounded-full"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Volver
+            Back
           </Button>
           <h1 className="text-2xl font-serif text-stone-900">
-            {isEditing ? "Editar Evento" : "Nuevo Evento"}
+            {isEditing ? "Edit Event" : "New Event"}
           </h1>
         </div>
       </header>
@@ -233,13 +232,13 @@ export default function EventFormPage() {
           {/* Basic Info */}
           <Card className="rounded-2xl border-stone-100 shadow-sm">
             <CardHeader>
-              <CardTitle className="font-serif text-xl">Información del Evento</CardTitle>
+              <CardTitle className="font-serif text-xl">Event Information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="name" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                    Nombre del Evento *
+                    Event Name *
                   </Label>
                   <Input
                     id="name"
@@ -247,14 +246,14 @@ export default function EventFormPage() {
                     data-testid="event-name-input"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Ej: Boda de María y Juan"
+                    placeholder="e.g. Wedding Jeanette & Salomon"
                     className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400"
                     required
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="couple_names" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                    Nombres de los Novios
+                    Couple Names
                   </Label>
                   <Input
                     id="couple_names"
@@ -262,7 +261,7 @@ export default function EventFormPage() {
                     data-testid="couple-names-input"
                     value={formData.couple_names}
                     onChange={handleChange}
-                    placeholder="Ej: María & Juan"
+                    placeholder="e.g. Jeanette & Salomon"
                     className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400"
                   />
                 </div>
@@ -271,7 +270,7 @@ export default function EventFormPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="date" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                    Fecha *
+                    Date *
                   </Label>
                   <Input
                     id="date"
@@ -286,7 +285,7 @@ export default function EventFormPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="time" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                    Hora *
+                    Time *
                   </Label>
                   <Input
                     id="time"
@@ -303,7 +302,7 @@ export default function EventFormPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                  Contraseña del Evento {!isEditing && "*"}
+                  Event Password {!isEditing && "*"}
                 </Label>
                 <Input
                   id="password"
@@ -312,12 +311,12 @@ export default function EventFormPage() {
                   data-testid="event-password-input"
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder={isEditing ? "Dejar vacío para mantener la actual" : "Contraseña para proteger el evento"}
+                  placeholder={isEditing ? "Leave empty to keep current" : "Password to protect the event"}
                   className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400"
                   required={!isEditing}
                 />
                 <p className="text-xs text-stone-500">
-                  Esta contraseña protege el acceso al panel de administración del evento.
+                  This password protects access to the event admin panel.
                 </p>
               </div>
             </CardContent>
@@ -326,12 +325,12 @@ export default function EventFormPage() {
           {/* Location */}
           <Card className="rounded-2xl border-stone-100 shadow-sm">
             <CardHeader>
-              <CardTitle className="font-serif text-xl">Ubicación</CardTitle>
+              <CardTitle className="font-serif text-xl">Location</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="location.title" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                  Título de la Ubicación
+                  Venue Name
                 </Label>
                 <Input
                   id="location.title"
@@ -339,13 +338,13 @@ export default function EventFormPage() {
                   data-testid="location-title-input"
                   value={formData.location.title}
                   onChange={handleChange}
-                  placeholder="Ej: Hacienda San Miguel"
+                  placeholder="e.g. The Grand Ballroom"
                   className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="location.subtitle" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                  Dirección / Detalles
+                  Address / Details
                 </Label>
                 <Textarea
                   id="location.subtitle"
@@ -353,7 +352,7 @@ export default function EventFormPage() {
                   data-testid="location-subtitle-input"
                   value={formData.location.subtitle}
                   onChange={handleChange}
-                  placeholder="Ej: Av. Principal #123, Ciudad, Estado"
+                  placeholder="e.g. 123 Main Street, City, State"
                   className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400 min-h-[80px]"
                 />
               </div>
@@ -363,7 +362,7 @@ export default function EventFormPage() {
           {/* Invitation Image */}
           <Card className="rounded-2xl border-stone-100 shadow-sm">
             <CardHeader>
-              <CardTitle className="font-serif text-xl">Diseño de Invitación</CardTitle>
+              <CardTitle className="font-serif text-xl">Invitation Design</CardTitle>
             </CardHeader>
             <CardContent>
               <input
@@ -378,7 +377,7 @@ export default function EventFormPage() {
                 <div className="relative">
                   <img
                     src={imagePreview}
-                    alt="Vista previa de la invitación"
+                    alt="Invitation preview"
                     className="w-full max-h-[400px] object-contain rounded-xl border border-stone-200"
                   />
                   <Button
@@ -393,7 +392,7 @@ export default function EventFormPage() {
                     }}
                   >
                     <X className="w-4 h-4 mr-1" />
-                    Quitar
+                    Remove
                   </Button>
                 </div>
               ) : (
@@ -404,13 +403,13 @@ export default function EventFormPage() {
                 >
                   <Upload className="w-12 h-12 text-stone-400 mb-4" />
                   <p className="text-stone-600 font-medium mb-1">
-                    Haz clic para subir tu diseño
+                    Click to upload your design
                   </p>
                   <p className="text-sm text-stone-500">
-                    Tamaño recomendado: 6628 x 4649 px
+                    Recommended size: 6628 x 4649 px
                   </p>
                   <p className="text-xs text-stone-400 mt-2">
-                    PNG, JPG hasta 10MB
+                    PNG, JPG up to 10MB
                   </p>
                 </div>
               )}
@@ -422,7 +421,7 @@ export default function EventFormPage() {
             <CardHeader>
               <CardTitle className="font-serif text-xl flex items-center gap-2">
                 <Music className="w-5 h-5" />
-                Música de Fondo
+                Background Music
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -450,8 +449,8 @@ export default function EventFormPage() {
                         {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                       </Button>
                       <div>
-                        <p className="text-stone-700 font-medium">Música cargada</p>
-                        <p className="text-xs text-stone-500">Se reproducirá cuando los invitados abran la invitación</p>
+                        <p className="text-stone-700 font-medium">Music uploaded</p>
+                        <p className="text-xs text-stone-500">Will play when guests open the invitation</p>
                       </div>
                     </div>
                     <Button
@@ -474,13 +473,13 @@ export default function EventFormPage() {
                 >
                   <Music className="w-12 h-12 text-stone-400 mb-4" />
                   <p className="text-stone-600 font-medium mb-1">
-                    Haz clic para subir música
+                    Click to upload music
                   </p>
                   <p className="text-sm text-stone-500">
-                    Se reproducirá cuando abran la invitación
+                    Will play when guests open the invitation
                   </p>
                   <p className="text-xs text-stone-400 mt-2">
-                    MP3, WAV, OGG hasta 15MB
+                    MP3, WAV, OGG up to 15MB
                   </p>
                 </div>
               )}
@@ -490,12 +489,12 @@ export default function EventFormPage() {
           {/* Messages */}
           <Card className="rounded-2xl border-stone-100 shadow-sm">
             <CardHeader>
-              <CardTitle className="font-serif text-xl">Mensajes de Respuesta</CardTitle>
+              <CardTitle className="font-serif text-xl">Response Messages</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="congratulations_message" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                  Mensaje al Confirmar Asistencia
+                  Message When Confirming Attendance
                 </Label>
                 <Textarea
                   id="congratulations_message"
@@ -508,7 +507,7 @@ export default function EventFormPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="decline_message" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                  Mensaje al Declinar Asistencia
+                  Message When Declining
                 </Label>
                 <Textarea
                   id="decline_message"
@@ -525,7 +524,7 @@ export default function EventFormPage() {
           {/* Registry */}
           <Card className="rounded-2xl border-stone-100 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="font-serif text-xl">Mesa de Regalos</CardTitle>
+              <CardTitle className="font-serif text-xl">Gift Registry</CardTitle>
               <Button
                 type="button"
                 variant="outline"
@@ -535,14 +534,14 @@ export default function EventFormPage() {
                 className="rounded-full"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Agregar
+                Add
               </Button>
             </CardHeader>
             <CardContent>
               {formData.registry.length === 0 ? (
                 <div className="text-center py-8 text-stone-500">
                   <LinkIcon className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                  <p>Agrega enlaces a tu mesa de regalos</p>
+                  <p>Add links to your gift registry</p>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -553,7 +552,7 @@ export default function EventFormPage() {
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium text-stone-600">
-                          Tienda {index + 1}
+                          Store {index + 1}
                         </span>
                         <Button
                           type="button"
@@ -567,21 +566,21 @@ export default function EventFormPage() {
                         </Button>
                       </div>
                       <Input
-                        placeholder="Nombre de la tienda"
+                        placeholder="Store name"
                         value={item.name}
                         data-testid={`registry-name-${index}`}
                         onChange={(e) => updateRegistryItem(index, "name", e.target.value)}
                         className="rounded-lg border-stone-200"
                       />
                       <Input
-                        placeholder="URL del enlace"
+                        placeholder="Link URL"
                         value={item.url}
                         data-testid={`registry-url-${index}`}
                         onChange={(e) => updateRegistryItem(index, "url", e.target.value)}
                         className="rounded-lg border-stone-200"
                       />
                       <Input
-                        placeholder="Descripción (opcional)"
+                        placeholder="Description (optional)"
                         value={item.description}
                         data-testid={`registry-desc-${index}`}
                         onChange={(e) => updateRegistryItem(index, "description", e.target.value)}
@@ -603,7 +602,7 @@ export default function EventFormPage() {
               onClick={() => navigate("/")}
               className="rounded-full px-8"
             >
-              Cancelar
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -611,7 +610,7 @@ export default function EventFormPage() {
               disabled={loading}
               className="bg-stone-900 text-white hover:bg-stone-800 rounded-full px-8 shadow-lg hover:shadow-xl transition-all"
             >
-              {loading ? "Guardando..." : isEditing ? "Guardar Cambios" : "Crear Evento"}
+              {loading ? "Saving..." : isEditing ? "Save Changes" : "Create Event"}
             </Button>
           </div>
         </form>

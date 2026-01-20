@@ -49,7 +49,7 @@ export default function HomePage() {
       setPasswordError("");
       fetchEvents();
     } else {
-      setPasswordError("Contraseña incorrecta");
+      setPasswordError("Incorrect password");
     }
   };
 
@@ -58,7 +58,7 @@ export default function HomePage() {
       const response = await axios.get(`${API}/events`);
       setEvents(response.data);
     } catch (error) {
-      toast.error("Error al cargar los eventos");
+      toast.error("Error loading events");
     } finally {
       setLoading(false);
     }
@@ -68,10 +68,10 @@ export default function HomePage() {
     if (!deleteEventId) return;
     try {
       await axios.delete(`${API}/events/${deleteEventId}`);
-      toast.success("Evento eliminado exitosamente");
+      toast.success("Event deleted successfully");
       fetchEvents();
     } catch (error) {
-      toast.error("Error al eliminar el evento");
+      toast.error("Error deleting event");
     } finally {
       setDeleteEventId(null);
     }
@@ -79,7 +79,7 @@ export default function HomePage() {
 
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('es-ES', { 
+    return date.toLocaleDateString('en-US', { 
       day: 'numeric', 
       month: 'long', 
       year: 'numeric' 
@@ -96,19 +96,19 @@ export default function HomePage() {
               <div className="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Lock className="w-8 h-8 text-stone-600" />
               </div>
-              <h1 className="text-2xl font-serif text-stone-900">Panel de Eventos</h1>
-              <p className="text-stone-500 mt-2">Ingresa la contraseña para acceder</p>
+              <h1 className="text-2xl font-serif text-stone-900">Event Panel</h1>
+              <p className="text-stone-500 mt-2">Enter the password to access</p>
             </div>
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="panel-password">Contraseña</Label>
+                <Label htmlFor="panel-password">Password</Label>
                 <Input
                   id="panel-password"
                   type="password"
                   data-testid="panel-password-input"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Ingresa la contraseña"
+                  placeholder="Enter password"
                   className="rounded-xl"
                 />
                 {passwordError && (
@@ -120,7 +120,7 @@ export default function HomePage() {
                 data-testid="panel-login-btn"
                 className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full"
               >
-                Acceder
+                Access
               </Button>
             </form>
           </CardContent>
@@ -136,9 +136,9 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
           <div>
             <h1 className="text-3xl md:text-4xl font-serif text-stone-900 tracking-tight">
-              Mis Eventos
+              My Events
             </h1>
-            <p className="text-stone-500 mt-1">Invitaciones sin papel</p>
+            <p className="text-stone-500 mt-1">Paperless invitations</p>
           </div>
           <Link to="/evento/nuevo">
             <Button 
@@ -146,7 +146,7 @@ export default function HomePage() {
               className="bg-stone-900 text-white hover:bg-stone-800 rounded-full px-6 py-3 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
             >
               <Plus className="w-4 h-4 mr-2" />
-              Nuevo Evento
+              New Event
             </Button>
           </Link>
         </div>
@@ -164,10 +164,10 @@ export default function HomePage() {
               <Calendar className="w-10 h-10 text-stone-400" />
             </div>
             <h2 className="text-2xl font-serif text-stone-800 mb-2">
-              Sin eventos todavía
+              No events yet
             </h2>
             <p className="text-stone-500 mb-8 max-w-md mx-auto">
-              Crea tu primer evento y comienza a enviar invitaciones digitales elegantes.
+              Create your first event and start sending elegant digital invitations.
             </p>
             <Link to="/evento/nuevo">
               <Button 
@@ -175,7 +175,7 @@ export default function HomePage() {
                 className="bg-stone-900 text-white hover:bg-stone-800 rounded-full px-8 py-3"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Crear Primer Evento
+                Create First Event
               </Button>
             </Link>
           </div>
@@ -231,7 +231,7 @@ export default function HomePage() {
                       }}
                     >
                       <Edit className="w-4 h-4 mr-2" />
-                      Editar
+                      Edit
                     </Button>
                     <Button
                       variant="ghost"
@@ -258,10 +258,10 @@ export default function HomePage() {
         <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-serif text-xl">
-              ¿Eliminar este evento?
+              Delete this event?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. Se eliminarán todos los invitados y sus respuestas.
+              This action cannot be undone. All guests and their responses will be deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -269,14 +269,14 @@ export default function HomePage() {
               data-testid="cancel-delete-btn"
               className="rounded-full"
             >
-              Cancelar
+              Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               data-testid="confirm-delete-btn"
               onClick={handleDeleteEvent}
               className="bg-red-600 hover:bg-red-700 rounded-full"
             >
-              Eliminar
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

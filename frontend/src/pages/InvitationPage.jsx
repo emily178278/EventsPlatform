@@ -39,7 +39,6 @@ export default function InvitationPage() {
   }, [uniqueLink]);
 
   useEffect(() => {
-    // Show music prompt if event has background music
     if (invitation?.event?.background_music) {
       setShowMusicPrompt(true);
     }
@@ -50,9 +49,7 @@ export default function InvitationPage() {
       if (isMusicPlaying) {
         audioRef.current.pause();
       } else {
-        audioRef.current.play().catch(() => {
-          // Autoplay blocked, user needs to interact first
-        });
+        audioRef.current.play().catch(() => {});
       }
       setIsMusicPlaying(!isMusicPlaying);
     }
@@ -75,7 +72,6 @@ export default function InvitationPage() {
       const response = await axios.get(`${API}/invitation/${uniqueLink}`);
       setInvitation(response.data);
       
-      // If already responded, set the form values
       if (response.data.guest.rsvp_status !== "pending") {
         setRsvpForm({
           attending: response.data.guest.rsvp_status === "confirmed",
@@ -84,7 +80,7 @@ export default function InvitationPage() {
         });
       }
     } catch (err) {
-      setError("Invitación no encontrada");
+      setError("Invitation not found");
     } finally {
       setLoading(false);
     }
@@ -92,7 +88,7 @@ export default function InvitationPage() {
 
   const handleSubmitRSVP = async () => {
     if (rsvpForm.attending === null) {
-      toast.error("Por favor selecciona si asistirás o no");
+      toast.error("Please select if you will attend or not");
       return;
     }
 
@@ -105,14 +101,10 @@ export default function InvitationPage() {
       });
       
       setSuccessMessage(response.data.message);
-      
-      // Refresh invitation data to update UI
       await fetchInvitation();
-      
-      // Show toast notification
-      toast.success(rsvpForm.attending ? "¡Asistencia confirmada!" : "Respuesta registrada");
+      toast.success(rsvpForm.attending ? "Attendance confirmed!" : "Response recorded");
     } catch (err) {
-      toast.error(err.response?.data?.detail || "Error al enviar la respuesta");
+      toast.error(err.response?.data?.detail || "Error submitting response");
     } finally {
       setSubmitting(false);
     }
@@ -120,7 +112,7 @@ export default function InvitationPage() {
 
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('es-ES', { 
+    return date.toLocaleDateString('en-US', { 
       weekday: 'long',
       day: 'numeric', 
       month: 'long', 
@@ -144,7 +136,7 @@ export default function InvitationPage() {
             <X className="w-8 h-8 text-red-600" />
           </div>
           <h1 className="text-2xl font-serif text-stone-900 mb-2">{error}</h1>
-          <p className="text-stone-500 font-serif">El enlace de invitación no es válido o ha expirado.</p>
+          <p className="text-stone-500">The invitation link is invalid or has expired.</p>
         </Card>
       </div>
     );
@@ -167,7 +159,7 @@ export default function InvitationPage() {
               {event.name}
             </h2>
             <p className="text-stone-500 mb-6">
-              Esta invitación tiene música de fondo. ¿Te gustaría escucharla?
+              This invitation has background music. Would you like to hear it?
             </p>
             <div className="flex flex-col gap-3">
               <Button
@@ -176,7 +168,7 @@ export default function InvitationPage() {
                 className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full py-4"
               >
                 <Volume2 className="w-4 h-4 mr-2" />
-                Sí, con música
+                Yes, with music
               </Button>
               <Button
                 data-testid="start-without-music-btn"
@@ -185,7 +177,7 @@ export default function InvitationPage() {
                 className="w-full rounded-full py-4"
               >
                 <VolumeX className="w-4 h-4 mr-2" />
-                Sin música
+                No music
               </Button>
             </div>
           </CardContent>
@@ -215,13 +207,14 @@ export default function InvitationPage() {
           )}
         </button>
       )}
+
       {/* Hero Section with Invitation Image */}
       <div className="relative">
         {event.invitation_image ? (
           <div className="w-full">
             <img
               src={event.invitation_image}
-              alt="Invitación"
+              alt="Invitation"
               className="w-full h-auto max-h-[70vh] object-contain bg-stone-100"
             />
           </div>
@@ -229,7 +222,7 @@ export default function InvitationPage() {
           <div className="w-full bg-gradient-to-b from-stone-100 to-stone-50 py-16 md:py-24">
             <div className="text-center px-6">
               <p className="font-serif italic text-stone-400 text-lg mb-4 animate-fade-in">
-                Estás invitado a
+                You are invited to
               </p>
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif text-stone-800 mb-4 animate-slide-up">
                 {event.name}
@@ -248,11 +241,11 @@ export default function InvitationPage() {
       <div className="max-w-2xl mx-auto px-6 py-12 space-y-8">
         {/* Welcome Message */}
         <div className="text-center animate-fade-in">
-          <p className="text-stone-500 font-serif italic text-lg mb-2">Querido/a</p>
+          <p className="text-stone-500 font-serif italic text-lg mb-2">Dear</p>
           <h2 className="text-3xl md:text-4xl font-serif text-stone-900 mb-2">
             {guest.name}
           </h2>
-          <p className="text-stone-500 font-serif">Te invitamos a celebrar con nosotros</p>
+          <p className="text-stone-500">We invite you to celebrate with us</p>
         </div>
 
         {/* Event Details Card */}
@@ -264,8 +257,8 @@ export default function InvitationPage() {
                   <Calendar className="w-5 h-5 text-stone-600" />
                 </div>
                 <div>
-                  <p className="text-xs text-stone-500 uppercase tracking-wider mb-1 font-serif">Fecha</p>
-                  <p className="text-stone-900 font-serif capitalize">{formatDate(event.date)}</p>
+                  <p className="text-xs text-stone-500 uppercase tracking-wider mb-1">Date</p>
+                  <p className="text-stone-900 capitalize">{formatDate(event.date)}</p>
                 </div>
               </div>
 
@@ -274,8 +267,8 @@ export default function InvitationPage() {
                   <Clock className="w-5 h-5 text-stone-600" />
                 </div>
                 <div>
-                  <p className="text-xs text-stone-500 uppercase tracking-wider mb-1 font-serif">Hora</p>
-                  <p className="text-stone-900 font-serif">{event.time} hrs</p>
+                  <p className="text-xs text-stone-500 uppercase tracking-wider mb-1">Time</p>
+                  <p className="text-stone-900">{event.time}</p>
                 </div>
               </div>
 
@@ -285,10 +278,10 @@ export default function InvitationPage() {
                     <MapPin className="w-5 h-5 text-stone-600" />
                   </div>
                   <div>
-                    <p className="text-xs text-stone-500 uppercase tracking-wider mb-1 font-serif">Ubicación</p>
-                    <p className="text-stone-900 font-serif">{event.location.title}</p>
+                    <p className="text-xs text-stone-500 uppercase tracking-wider mb-1">Location</p>
+                    <p className="text-stone-900">{event.location.title}</p>
                     {event.location.subtitle && (
-                      <p className="text-stone-500 text-sm font-serif">{event.location.subtitle}</p>
+                      <p className="text-stone-500 text-sm">{event.location.subtitle}</p>
                     )}
                   </div>
                 </div>
@@ -303,7 +296,7 @@ export default function InvitationPage() {
             <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Heart className="w-6 h-6 text-green-600" />
             </div>
-            <p className="text-green-800 font-serif text-lg">{successMessage}</p>
+            <p className="text-green-800 text-lg">{successMessage}</p>
           </div>
         )}
 
@@ -312,10 +305,10 @@ export default function InvitationPage() {
           <CardContent className="p-6 md:p-8 space-y-6">
             <div className="text-center">
               <h3 className="text-2xl font-serif text-stone-900 mb-1">
-                {hasResponded ? "Tu Respuesta" : "Confirma tu Asistencia"}
+                {hasResponded ? "Your Response" : "Confirm Your Attendance"}
               </h3>
               {hasResponded && (
-                <p className="text-sm text-stone-500 font-serif">Puedes cambiar tu respuesta si lo necesitas</p>
+                <p className="text-sm text-stone-500">You can change your response if needed</p>
               )}
             </div>
 
@@ -332,7 +325,7 @@ export default function InvitationPage() {
                 }`}
               >
                 <Check className={`w-8 h-8 mx-auto mb-3 ${rsvpForm.attending === true ? "text-green-600" : ""}`} />
-                <p className="font-serif text-lg">Sí, asistiré</p>
+                <p className="font-serif text-lg">Yes, I'll attend</p>
               </button>
               <button
                 type="button"
@@ -345,34 +338,34 @@ export default function InvitationPage() {
                 }`}
               >
                 <X className={`w-8 h-8 mx-auto mb-3 ${rsvpForm.attending === false ? "text-red-500" : ""}`} />
-                <p className="font-serif text-lg">No podré asistir</p>
+                <p className="font-serif text-lg">Can't make it</p>
               </button>
             </div>
 
             {/* Number of Guests */}
             {rsvpForm.attending === true && (
               <div className="space-y-3 animate-slide-up">
-                <Label className="flex items-center gap-2 text-stone-700 font-serif">
+                <Label className="flex items-center gap-2 text-stone-700">
                   <Users className="w-4 h-4" />
-                  ¿Cuántas personas asistirán?
+                  How many guests will attend?
                 </Label>
                 <Select
                   value={rsvpForm.num_guests.toString()}
                   onValueChange={(value) => setRsvpForm({ ...rsvpForm, num_guests: parseInt(value) })}
                 >
-                  <SelectTrigger data-testid="num-guests-select" className="rounded-xl h-12 font-serif">
+                  <SelectTrigger data-testid="num-guests-select" className="rounded-xl h-12">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {Array.from({ length: guest.max_guests }, (_, i) => i + 1).map((num) => (
-                      <SelectItem key={num} value={num.toString()} className="font-serif">
-                        {num} {num === 1 ? "persona" : "personas"}
+                      <SelectItem key={num} value={num.toString()}>
+                        {num} {num === 1 ? "guest" : "guests"}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-stone-500 font-serif">
-                  Máximo permitido: {guest.max_guests} {guest.max_guests === 1 ? "persona" : "personas"}
+                <p className="text-xs text-stone-500">
+                  Maximum allowed: {guest.max_guests} {guest.max_guests === 1 ? "guest" : "guests"}
                 </p>
               </div>
             )}
@@ -380,19 +373,19 @@ export default function InvitationPage() {
             {/* Message */}
             {rsvpForm.attending !== null && (
               <div className="space-y-3 animate-slide-up">
-                <Label className="text-stone-700 font-serif">
+                <Label className="text-stone-700">
                   {rsvpForm.attending 
-                    ? "Mensaje para los novios (opcional)" 
-                    : "Mensaje de felicitaciones (opcional)"}
+                    ? "Message for the couple (optional)" 
+                    : "Congratulations message (optional)"}
                 </Label>
                 <Textarea
                   data-testid="rsvp-message"
                   value={rsvpForm.message}
                   onChange={(e) => setRsvpForm({ ...rsvpForm, message: e.target.value })}
                   placeholder={rsvpForm.attending 
-                    ? "Escribe un mensaje de felicitaciones..." 
-                    : "Escribe un mensaje para los novios..."}
-                  className="rounded-xl min-h-[120px] resize-none font-serif"
+                    ? "Write a congratulations message..." 
+                    : "Write a message for the couple..."}
+                  className="rounded-xl min-h-[120px] resize-none"
                 />
               </div>
             )}
@@ -402,9 +395,9 @@ export default function InvitationPage() {
               data-testid="submit-rsvp-btn"
               onClick={handleSubmitRSVP}
               disabled={submitting || rsvpForm.attending === null}
-              className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full py-6 text-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 font-serif"
+              className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full py-6 text-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
             >
-              {submitting ? "Enviando..." : hasResponded ? "Actualizar Respuesta" : "Confirmar"}
+              {submitting ? "Submitting..." : hasResponded ? "Update Response" : "Confirm"}
             </Button>
           </CardContent>
         </Card>
@@ -415,7 +408,7 @@ export default function InvitationPage() {
             <CardContent className="p-6 md:p-8">
               <div className="flex items-center justify-center gap-2 mb-6">
                 <Gift className="w-5 h-5 text-stone-600" />
-                <h3 className="font-serif text-xl text-stone-900">Mesa de Regalos</h3>
+                <h3 className="font-serif text-xl text-stone-900">Gift Registry</h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {event.registry.map((item, index) => (
@@ -427,9 +420,9 @@ export default function InvitationPage() {
                     className="flex items-center justify-between p-4 bg-stone-50 rounded-xl hover:bg-stone-100 transition-colors group"
                   >
                     <div>
-                      <p className="font-serif text-stone-900 group-hover:text-stone-700">{item.name}</p>
+                      <p className="text-stone-900 group-hover:text-stone-700">{item.name}</p>
                       {item.description && (
-                        <p className="text-sm text-stone-500 font-serif">{item.description}</p>
+                        <p className="text-sm text-stone-500">{item.description}</p>
                       )}
                     </div>
                     <ExternalLink className="w-4 h-4 text-stone-400 group-hover:text-stone-600" />
@@ -443,7 +436,7 @@ export default function InvitationPage() {
         {/* Footer */}
         <div className="text-center py-8">
           <p className="font-serif italic text-stone-400">
-            Con cariño, {event.couple_names || "los novios"}
+            With love, {event.couple_names || "the couple"}
           </p>
         </div>
       </div>

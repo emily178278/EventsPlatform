@@ -81,10 +81,10 @@ export default function EventDashboard() {
         setPasswordError("");
         fetchData();
       } else {
-        setPasswordError("Contraseña incorrecta");
+        setPasswordError("Incorrect password");
       }
     } catch (error) {
-      setPasswordError("Error al verificar la contraseña");
+      setPasswordError("Error verifying password");
     }
   };
 
@@ -100,7 +100,7 @@ export default function EventDashboard() {
       setGuests(guestsRes.data);
       setStats(statsRes.data);
     } catch (error) {
-      toast.error("Error al cargar los datos");
+      toast.error("Error loading data");
       navigate("/");
     } finally {
       setLoading(false);
@@ -116,7 +116,7 @@ export default function EventDashboard() {
       setGuests(guestsRes.data);
       setStats(statsRes.data);
     } catch (error) {
-      toast.error("Error al actualizar la lista");
+      toast.error("Error updating list");
     }
   };
 
@@ -139,7 +139,7 @@ export default function EventDashboard() {
 
   const handleSaveGuest = async () => {
     if (!guestForm.name) {
-      toast.error("El nombre es requerido");
+      toast.error("Name is required");
       return;
     }
 
@@ -147,15 +147,15 @@ export default function EventDashboard() {
     try {
       if (editingGuest) {
         await axios.put(`${API}/events/${eventId}/guests/${editingGuest.id}`, guestForm);
-        toast.success("Invitado actualizado");
+        toast.success("Guest updated");
       } else {
         await axios.post(`${API}/events/${eventId}/guests`, guestForm);
-        toast.success("Invitado agregado");
+        toast.success("Guest added");
       }
       setShowGuestModal(false);
       fetchGuests();
     } catch (error) {
-      toast.error("Error al guardar el invitado");
+      toast.error("Error saving guest");
     } finally {
       setSavingGuest(false);
     }
@@ -165,10 +165,10 @@ export default function EventDashboard() {
     if (!deleteGuestId) return;
     try {
       await axios.delete(`${API}/events/${eventId}/guests/${deleteGuestId}`);
-      toast.success("Invitado eliminado");
+      toast.success("Guest deleted");
       fetchGuests();
     } catch (error) {
-      toast.error("Error al eliminar el invitado");
+      toast.error("Error deleting guest");
     } finally {
       setDeleteGuestId(null);
     }
@@ -178,9 +178,8 @@ export default function EventDashboard() {
     const link = `${FRONTEND_URL}/invitacion/${uniqueLink}`;
     try {
       await navigator.clipboard.writeText(link);
-      toast.success("Link copiado al portapapeles");
+      toast.success("Link copied to clipboard");
     } catch (err) {
-      // Fallback for environments where clipboard API is not available
       const textArea = document.createElement("textarea");
       textArea.value = link;
       textArea.style.position = "fixed";
@@ -190,7 +189,7 @@ export default function EventDashboard() {
       textArea.select();
       try {
         document.execCommand('copy');
-        toast.success("Link copiado al portapapeles");
+        toast.success("Link copied to clipboard");
       } catch (e) {
         toast.info(`Link: ${link}`);
       }
@@ -206,13 +205,13 @@ export default function EventDashboard() {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `invitados_${eventId}.csv`);
+      link.setAttribute('download', `guests_${eventId}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
-      toast.success("Lista exportada exitosamente");
+      toast.success("List exported successfully");
     } catch (error) {
-      toast.error("Error al exportar la lista");
+      toast.error("Error exporting list");
     }
   };
 
@@ -225,10 +224,10 @@ export default function EventDashboard() {
       try {
         const csvContent = event.target.result;
         await axios.post(`${API}/events/${eventId}/import-csv`, { csv_content: csvContent });
-        toast.success("Invitados importados exitosamente");
+        toast.success("Guests imported successfully");
         fetchGuests();
       } catch (error) {
-        toast.error("Error al importar el archivo CSV");
+        toast.error("Error importing CSV file");
       }
     };
     reader.readAsText(file);
@@ -245,17 +244,17 @@ export default function EventDashboard() {
   const getStatusBadge = (status) => {
     switch (status) {
       case "confirmed":
-        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100"><CheckCircle className="w-3 h-3 mr-1" /> Confirmado</Badge>;
+        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100"><CheckCircle className="w-3 h-3 mr-1" /> Confirmed</Badge>;
       case "declined":
-        return <Badge className="bg-red-100 text-red-800 hover:bg-red-100"><XCircle className="w-3 h-3 mr-1" /> No Asistirá</Badge>;
+        return <Badge className="bg-red-100 text-red-800 hover:bg-red-100"><XCircle className="w-3 h-3 mr-1" /> Declined</Badge>;
       default:
-        return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100"><HelpCircle className="w-3 h-3 mr-1" /> Pendiente</Badge>;
+        return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100"><HelpCircle className="w-3 h-3 mr-1" /> Pending</Badge>;
     }
   };
 
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+    return date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
   };
 
   // Password Screen
@@ -264,20 +263,20 @@ export default function EventDashboard() {
       <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
         <Card className="w-full max-w-md rounded-2xl shadow-lg">
           <CardHeader className="text-center">
-            <CardTitle className="font-serif text-2xl">Acceso al Evento</CardTitle>
-            <p className="text-stone-500 mt-2">Ingresa la contraseña para ver el panel de administración</p>
+            <CardTitle className="font-serif text-2xl">Event Access</CardTitle>
+            <p className="text-stone-500 mt-2">Enter the password to view the admin panel</p>
           </CardHeader>
           <CardContent>
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="password">Contraseña</Label>
+                <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
                   type="password"
                   data-testid="event-password-check"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Ingresa la contraseña"
+                  placeholder="Enter password"
                   className="rounded-xl"
                 />
                 {passwordError && (
@@ -289,7 +288,7 @@ export default function EventDashboard() {
                 data-testid="verify-password-btn"
                 className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full"
               >
-                Acceder
+                Access
               </Button>
               <Button
                 type="button"
@@ -297,7 +296,7 @@ export default function EventDashboard() {
                 onClick={() => navigate("/")}
                 className="w-full rounded-full"
               >
-                Volver
+                Back
               </Button>
             </form>
           </CardContent>
@@ -329,7 +328,7 @@ export default function EventDashboard() {
                 className="rounded-full"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Volver
+                Back
               </Button>
               <div>
                 <h1 className="text-2xl md:text-3xl font-serif text-stone-900">{event?.name}</h1>
@@ -345,7 +344,7 @@ export default function EventDashboard() {
               className="rounded-full"
             >
               <Edit className="w-4 h-4 mr-2" />
-              Editar Evento
+              Edit Event
             </Button>
           </div>
         </div>
@@ -363,7 +362,7 @@ export default function EventDashboard() {
                 </div>
                 <div>
                   <p className="text-3xl font-serif font-bold text-stone-900">{stats?.total_invitations || 0}</p>
-                  <p className="text-sm text-stone-500">Invitaciones</p>
+                  <p className="text-sm text-stone-500">Invitations</p>
                 </div>
               </div>
             </CardContent>
@@ -377,7 +376,7 @@ export default function EventDashboard() {
                 </div>
                 <div>
                   <p className="text-3xl font-serif font-bold text-stone-900">{stats?.confirmed || 0}</p>
-                  <p className="text-sm text-stone-500">Confirmados</p>
+                  <p className="text-sm text-stone-500">Confirmed</p>
                 </div>
               </div>
             </CardContent>
@@ -391,7 +390,7 @@ export default function EventDashboard() {
                 </div>
                 <div>
                   <p className="text-3xl font-serif font-bold text-stone-900">{stats?.pending || 0}</p>
-                  <p className="text-sm text-stone-500">Pendientes</p>
+                  <p className="text-sm text-stone-500">Pending</p>
                 </div>
               </div>
             </CardContent>
@@ -405,7 +404,7 @@ export default function EventDashboard() {
                 </div>
                 <div>
                   <p className="text-3xl font-serif font-bold text-stone-900">{stats?.total_confirmed_guests || 0}</p>
-                  <p className="text-sm text-stone-500">Total Asistentes</p>
+                  <p className="text-sm text-stone-500">Total Guests</p>
                 </div>
               </div>
             </CardContent>
@@ -418,7 +417,7 @@ export default function EventDashboard() {
             <CardHeader>
               <CardTitle className="font-serif text-lg flex items-center gap-2">
                 <Gift className="w-5 h-5" />
-                Mesa de Regalos
+                Gift Registry
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -444,7 +443,7 @@ export default function EventDashboard() {
         <Card className="rounded-2xl border-stone-100 shadow-sm">
           <CardHeader>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <CardTitle className="font-serif text-xl">Lista de Invitados</CardTitle>
+              <CardTitle className="font-serif text-xl">Guest List</CardTitle>
               <div className="flex flex-wrap gap-2">
                 <input
                   type="file"
@@ -461,7 +460,7 @@ export default function EventDashboard() {
                   className="rounded-full"
                 >
                   <Upload className="w-4 h-4 mr-2" />
-                  Importar CSV
+                  Import CSV
                 </Button>
                 <Button
                   variant="outline"
@@ -471,7 +470,7 @@ export default function EventDashboard() {
                   className="rounded-full"
                 >
                   <Download className="w-4 h-4 mr-2" />
-                  Exportar CSV
+                  Export CSV
                 </Button>
                 <Button
                   size="sm"
@@ -480,7 +479,7 @@ export default function EventDashboard() {
                   className="bg-stone-900 text-white hover:bg-stone-800 rounded-full"
                 >
                   <Plus className="w-4 h-4 mr-2" />
-                  Agregar Invitado
+                  Add Guest
                 </Button>
               </div>
             </div>
@@ -491,7 +490,7 @@ export default function EventDashboard() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
                 <Input
-                  placeholder="Buscar invitado..."
+                  placeholder="Search guest..."
                   data-testid="search-guests"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -504,28 +503,28 @@ export default function EventDashboard() {
                   onClick={() => setFilter("all")}
                   className={`filter-tab ${filter === "all" ? "active" : ""}`}
                 >
-                  Todos
+                  All
                 </button>
                 <button
                   data-testid="filter-confirmed"
                   onClick={() => setFilter("confirmed")}
                   className={`filter-tab ${filter === "confirmed" ? "active" : ""}`}
                 >
-                  Confirmados
+                  Confirmed
                 </button>
                 <button
                   data-testid="filter-pending"
                   onClick={() => setFilter("pending")}
                   className={`filter-tab ${filter === "pending" ? "active" : ""}`}
                 >
-                  Pendientes
+                  Pending
                 </button>
                 <button
                   data-testid="filter-declined"
                   onClick={() => setFilter("declined")}
                   className={`filter-tab ${filter === "declined" ? "active" : ""}`}
                 >
-                  No Asistirán
+                  Declined
                 </button>
               </div>
             </div>
@@ -534,14 +533,14 @@ export default function EventDashboard() {
             {filteredGuests.length === 0 ? (
               <div className="text-center py-12 text-stone-500">
                 <Users className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                <p>No hay invitados que mostrar</p>
+                <p>No guests to display</p>
                 {filter !== "all" && (
                   <Button
                     variant="link"
                     onClick={() => setFilter("all")}
                     className="mt-2"
                   >
-                    Ver todos los invitados
+                    View all guests
                   </Button>
                 )}
               </div>
@@ -550,12 +549,12 @@ export default function EventDashboard() {
                 <table className="w-full guest-table">
                   <thead>
                     <tr className="border-b border-stone-200">
-                      <th>Nombre</th>
+                      <th>Name</th>
                       <th>Email</th>
-                      <th>Estado</th>
-                      <th>Invitados</th>
+                      <th>Status</th>
+                      <th>Guests</th>
                       <th>Link</th>
-                      <th>Acciones</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -590,7 +589,7 @@ export default function EventDashboard() {
                             className="link-copy text-xs"
                           >
                             <Copy className="w-3 h-3" />
-                            Copiar Link
+                            Copy Link
                           </button>
                         </td>
                         <td>
@@ -630,18 +629,18 @@ export default function EventDashboard() {
         <DialogContent className="rounded-2xl max-w-md">
           <DialogHeader>
             <DialogTitle className="font-serif text-xl">
-              {editingGuest ? "Editar Invitado" : "Agregar Invitado"}
+              {editingGuest ? "Edit Guest" : "Add Guest"}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="guest-name">Nombre *</Label>
+              <Label htmlFor="guest-name">Name *</Label>
               <Input
                 id="guest-name"
                 data-testid="guest-name-input"
                 value={guestForm.name}
                 onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })}
-                placeholder="Nombre completo"
+                placeholder="Full name"
                 className="rounded-xl"
               />
             </div>
@@ -653,12 +652,12 @@ export default function EventDashboard() {
                 data-testid="guest-email-input"
                 value={guestForm.email}
                 onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })}
-                placeholder="correo@ejemplo.com"
+                placeholder="email@example.com"
                 className="rounded-xl"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="guest-max">Máximo de Invitados Permitidos</Label>
+              <Label htmlFor="guest-max">Maximum Guests Allowed</Label>
               <Input
                 id="guest-max"
                 type="number"
@@ -671,13 +670,13 @@ export default function EventDashboard() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="guest-notes">Notas</Label>
+              <Label htmlFor="guest-notes">Notes</Label>
               <Textarea
                 id="guest-notes"
                 data-testid="guest-notes-input"
                 value={guestForm.notes}
                 onChange={(e) => setGuestForm({ ...guestForm, notes: e.target.value })}
-                placeholder="Notas adicionales..."
+                placeholder="Additional notes..."
                 className="rounded-xl"
               />
             </div>
@@ -689,7 +688,7 @@ export default function EventDashboard() {
               onClick={() => setShowGuestModal(false)}
               className="rounded-full"
             >
-              Cancelar
+              Cancel
             </Button>
             <Button
               data-testid="save-guest-btn"
@@ -697,7 +696,7 @@ export default function EventDashboard() {
               disabled={savingGuest}
               className="bg-stone-900 text-white hover:bg-stone-800 rounded-full"
             >
-              {savingGuest ? "Guardando..." : "Guardar"}
+              {savingGuest ? "Saving..." : "Save"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -708,20 +707,20 @@ export default function EventDashboard() {
         <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-serif text-xl">
-              ¿Eliminar este invitado?
+              Delete this guest?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer.
+              This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-full">Cancelar</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
             <AlertDialogAction
               data-testid="confirm-delete-guest-btn"
               onClick={handleDeleteGuest}
               className="bg-red-600 hover:bg-red-700 rounded-full"
             >
-              Eliminar
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
