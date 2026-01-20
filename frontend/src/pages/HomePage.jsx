@@ -4,6 +4,8 @@ import axios from "axios";
 import { Plus, Calendar, Users, MapPin, Trash2, Edit, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,16 +19,39 @@ import {
 import { toast } from "sonner";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const PANEL_PASSWORD = "Emilyyh56%";
 
 export default function HomePage() {
   const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleteEventId, setDeleteEventId] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   useEffect(() => {
-    fetchEvents();
+    // Check if already authenticated
+    const auth = sessionStorage.getItem("panel_authenticated");
+    if (auth === "true") {
+      setIsAuthenticated(true);
+      fetchEvents();
+    } else {
+      setLoading(false);
+    }
   }, []);
+
+  const handlePasswordSubmit = (e) => {
+    e.preventDefault();
+    if (password === PANEL_PASSWORD) {
+      sessionStorage.setItem("panel_authenticated", "true");
+      setIsAuthenticated(true);
+      setPasswordError("");
+      fetchEvents();
+    } else {
+      setPasswordError("Contraseña incorrecta");
+    }
+  };
 
   const fetchEvents = async () => {
     try {
