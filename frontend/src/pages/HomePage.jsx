@@ -138,7 +138,7 @@ export default function HomePage() {
             <h1 className="text-3xl md:text-4xl font-serif text-stone-900 tracking-tight">
               My Events
             </h1>
-            <p className="text-stone-500 mt-1">Paperless invitations</p>
+            <p className="text-stone-500 mt-1">Created by Emily Hajar</p>
           </div>
           <Link to="/evento/nuevo">
             <Button 
