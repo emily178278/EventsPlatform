@@ -138,7 +138,7 @@ export default function HomePage() {
             <h1 className="text-3xl md:text-4xl font-serif text-stone-900 tracking-tight">
               Mis Eventos
             </h1>
-            <p className="text-stone-500 mt-1">Panel de Eventos creado por Emily Hajar</p>
+            <p className="text-stone-500 mt-1">Invitaciones sin papel</p>
           </div>
           <Link to="/evento/nuevo">
             <Button 
