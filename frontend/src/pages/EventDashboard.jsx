@@ -573,6 +573,20 @@ export default function EventDashboard() {
                               </p>
                             </div>
                           )}
+                          {guest.question_answers && Object.keys(guest.question_answers).length > 0 && (
+                            <div className="mt-2 space-y-1">
+                              {event?.custom_questions?.map((q) => {
+                                const answer = guest.question_answers[q.id];
+                                if (!answer) return null;
+                                return (
+                                  <div key={q.id} className="p-2 bg-blue-50 rounded-lg border border-blue-100">
+                                    <p className="text-xs text-blue-600 font-medium">{q.question}</p>
+                                    <p className="text-xs text-blue-800">{answer}</p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
                         </td>
                         <td className="text-stone-600">{guest.email || "-"}</td>
                         <td>{getStatusBadge(guest.rsvp_status)}</td>
