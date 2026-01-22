@@ -31,7 +31,8 @@ export default function InvitationPage() {
   const [rsvpForm, setRsvpForm] = useState({
     attending: null,
     num_guests: 1,
-    message: ""
+    message: "",
+    question_answers: {}
   });
 
   useEffect(() => {
@@ -76,7 +77,8 @@ export default function InvitationPage() {
         setRsvpForm({
           attending: response.data.guest.rsvp_status === "confirmed",
           num_guests: response.data.guest.confirmed_guests || 1,
-          message: response.data.guest.congratulations_response || ""
+          message: response.data.guest.congratulations_response || "",
+          question_answers: response.data.guest.question_answers || {}
         });
       }
     } catch (err) {
@@ -97,7 +99,8 @@ export default function InvitationPage() {
       const response = await axios.post(`${API}/invitation/${uniqueLink}/rsvp`, {
         attending: rsvpForm.attending,
         num_guests: rsvpForm.attending ? rsvpForm.num_guests : 0,
-        message: rsvpForm.message
+        message: rsvpForm.message,
+        question_answers: rsvpForm.question_answers
       });
       
       setSuccessMessage(response.data.message);
