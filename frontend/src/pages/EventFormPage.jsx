@@ -616,6 +616,75 @@ export default function EventFormPage() {
             </CardContent>
           </Card>
 
+          {/* Custom Questions */}
+          <Card className="rounded-2xl border-stone-100 shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="font-serif text-xl flex items-center gap-2">
+                <HelpCircle className="w-5 h-5" />
+                Custom Questions
+              </CardTitle>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="add-question-btn"
+                onClick={addCustomQuestion}
+                className="rounded-full"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Question
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {formData.custom_questions.length === 0 ? (
+                <div className="text-center py-8 text-stone-500">
+                  <HelpCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <p>Add custom questions for guests when they confirm attendance</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {formData.custom_questions.map((item, index) => (
+                    <div 
+                      key={item.id} 
+                      className="p-4 bg-stone-50 rounded-xl space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-stone-600">
+                          Question {index + 1}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          data-testid={`remove-question-${index}`}
+                          onClick={() => removeCustomQuestion(index)}
+                          className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-full h-8 w-8 p-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      <Input
+                        placeholder="Enter your question"
+                        value={item.question}
+                        data-testid={`question-text-${index}`}
+                        onChange={(e) => updateCustomQuestion(index, "question", e.target.value)}
+                        className="rounded-lg border-stone-200"
+                      />
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={item.required}
+                          onCheckedChange={(checked) => updateCustomQuestion(index, "required", checked)}
+                          data-testid={`question-required-${index}`}
+                        />
+                        <Label className="text-sm text-stone-600">Required</Label>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Submit */}
           <div className="flex justify-end gap-4 pt-4">
             <Button
