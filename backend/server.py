@@ -41,6 +41,11 @@ class RegistryItem(BaseModel):
     url: str = ""
     description: str = ""
 
+class CustomQuestion(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    question: str
+    required: bool = False
+
 class EventCreate(BaseModel):
     name: str
     date: str
@@ -53,6 +58,7 @@ class EventCreate(BaseModel):
     congratulations_message: str = "¡Gracias por confirmar tu asistencia! Los esperamos con mucha ilusión."
     decline_message: str = "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!"
     background_music: str = ""  # Base64 audio file
+    custom_questions: List[CustomQuestion] = []
 
 class EventUpdate(BaseModel):
     name: Optional[str] = None
@@ -66,6 +72,7 @@ class EventUpdate(BaseModel):
     congratulations_message: Optional[str] = None
     decline_message: Optional[str] = None
     background_music: Optional[str] = None
+    custom_questions: Optional[List[CustomQuestion]] = None
 
 class Event(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -81,6 +88,7 @@ class Event(BaseModel):
     congratulations_message: str = "¡Gracias por confirmar tu asistencia! Los esperamos con mucha ilusión."
     decline_message: str = "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!"
     background_music: str = ""
+    custom_questions: List[CustomQuestion] = []
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class GuestCreate(BaseModel):
@@ -107,12 +115,14 @@ class Guest(BaseModel):
     rsvp_status: str = "pending"  # pending, confirmed, declined
     confirmed_guests: int = 0
     congratulations_response: str = ""
+    question_answers: dict = {}
     responded_at: Optional[str] = None
 
 class RSVPRequest(BaseModel):
     attending: bool
     num_guests: int = 1
     message: str = ""
+    question_answers: dict = {}
 
 class PasswordVerify(BaseModel):
     password: str
@@ -147,7 +157,8 @@ async def create_event(event_data: EventCreate):
         couple_names=event_data.couple_names,
         congratulations_message=event_data.congratulations_message,
         decline_message=event_data.decline_message,
-        background_music=event_data.background_music
+        background_music=event_data.background_music,
+        custom_questions=event_data.custom_questions
     )
     doc = event.model_dump()
     await db.events.insert_one(doc)
@@ -294,6 +305,7 @@ async def submit_rsvp(unique_link: str, rsvp_data: RSVPRequest):
         "rsvp_status": "confirmed" if rsvp_data.attending else "declined",
         "confirmed_guests": rsvp_data.num_guests if rsvp_data.attending else 0,
         "congratulations_response": rsvp_data.message,
+        "question_answers": rsvp_data.question_answers,
         "responded_at": datetime.now(timezone.utc).isoformat()
     }
     
