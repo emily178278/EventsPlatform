@@ -34,7 +34,8 @@ export default function EventFormPage() {
     background_music: "",
     congratulations_message: "Thank you for confirming your attendance! We look forward to celebrating with you.",
     decline_message: "We're sorry you can't make it. Wishing you all the best!",
-    registry: []
+    registry: [],
+    custom_questions: []
   });
 
   useEffect(() => {
@@ -59,7 +60,8 @@ export default function EventFormPage() {
         background_music: event.background_music || "",
         congratulations_message: event.congratulations_message || "",
         decline_message: event.decline_message || "",
-        registry: event.registry || []
+        registry: event.registry || [],
+        custom_questions: event.custom_questions || []
       });
       if (event.invitation_image) {
         setImagePreview(event.invitation_image);
@@ -158,6 +160,26 @@ export default function EventFormPage() {
     setFormData(prev => ({
       ...prev,
       registry: prev.registry.filter((_, i) => i !== index)
+    }));
+  };
+
+  const addCustomQuestion = () => {
+    setFormData(prev => ({
+      ...prev,
+      custom_questions: [...prev.custom_questions, { id: Date.now().toString(), question: "", required: false }]
+    }));
+  };
+
+  const updateCustomQuestion = (index, field, value) => {
+    const newQuestions = [...formData.custom_questions];
+    newQuestions[index] = { ...newQuestions[index], [field]: value };
+    setFormData(prev => ({ ...prev, custom_questions: newQuestions }));
+  };
+
+  const removeCustomQuestion = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      custom_questions: prev.custom_questions.filter((_, i) => i !== index)
     }));
   };
 
