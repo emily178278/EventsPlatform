@@ -367,6 +367,32 @@ export default function InvitationPage() {
               </div>
             )}
 
+            {/* Custom Questions */}
+            {rsvpForm.attending === true && event.custom_questions?.length > 0 && (
+              <div className="space-y-4 animate-slide-up">
+                {event.custom_questions.map((q, index) => (
+                  <div key={q.id} className="space-y-2">
+                    <Label className="text-stone-700">
+                      {q.question} {q.required && <span className="text-red-500">*</span>}
+                    </Label>
+                    <Textarea
+                      data-testid={`custom-question-${index}`}
+                      value={rsvpForm.question_answers[q.id] || ""}
+                      onChange={(e) => setRsvpForm({ 
+                        ...rsvpForm, 
+                        question_answers: { 
+                          ...rsvpForm.question_answers, 
+                          [q.id]: e.target.value 
+                        } 
+                      })}
+                      placeholder="Your answer..."
+                      className="rounded-xl min-h-[80px] resize-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Message */}
             {rsvpForm.attending !== null && (
               <div className="space-y-3 animate-slide-up">
