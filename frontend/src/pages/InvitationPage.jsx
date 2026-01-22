@@ -155,15 +155,9 @@ export default function InvitationPage() {
         <audio ref={audioRef} src={event.background_music} loop />
         <Card className="max-w-md w-full rounded-2xl text-center animate-scale-in overflow-hidden">
           <CardContent className="p-8">
-            <div className="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Volume2 className="w-8 h-8 text-stone-600" />
-            </div>
-            <h2 className="text-2xl font-serif text-stone-900 mb-2">
+            <h2 className="text-3xl font-serif text-stone-900 mb-8">
               {event.name}
             </h2>
-            <p className="text-stone-500 mb-6">
-              This invitation has background music. Would you like to hear it?
-            </p>
             <div className="flex flex-col gap-3">
               <Button
                 data-testid="start-with-music-btn"
@@ -171,16 +165,16 @@ export default function InvitationPage() {
                 className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full py-4"
               >
                 <Volume2 className="w-4 h-4 mr-2" />
-                Yes, with music
+                View Invitation
               </Button>
               <Button
                 data-testid="start-without-music-btn"
-                variant="outline"
+                variant="ghost"
                 onClick={startWithoutMusic}
-                className="w-full rounded-full py-4"
+                className="w-full rounded-full py-4 text-stone-500"
               >
                 <VolumeX className="w-4 h-4 mr-2" />
-                No music
+                View without music
               </Button>
             </div>
           </CardContent>
