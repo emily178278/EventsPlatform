@@ -198,6 +198,27 @@ export default function EventDashboard() {
     }
   };
 
+  const sendInvitationEmail = async (guest) => {
+    if (!guest.email) {
+      toast.error("Guest has no email address");
+      return;
+    }
+    
+    setSendingEmail(guest.id);
+    try {
+      const invitationUrl = `${FRONTEND_URL}/invitacion/${guest.unique_link}`;
+      await axios.post(`${API}/events/${eventId}/send-invitation`, {
+        guest_id: guest.id,
+        invitation_url: invitationUrl
+      });
+      toast.success(`Invitation sent to ${guest.email}`);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Failed to send email");
+    } finally {
+      setSendingEmail(null);
+    }
+  };
+
   const handleExportCSV = async () => {
     try {
       const response = await axios.get(`${API}/events/${eventId}/export-csv`, {
