@@ -333,7 +333,7 @@ async def export_guests_csv(event_id: str):
     
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Nombre", "Email", "Notas", "Max Invitados", "Estado", "Confirmados", "Link"])
+    writer.writerow(["Name", "Email", "Notes", "Max Guests", "Status", "Confirmed", "Link"])
     
     for guest in guests:
         writer.writerow([
@@ -350,14 +350,14 @@ async def export_guests_csv(event_id: str):
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": f"attachment; filename=invitados_{event_id}.csv"}
+        headers={"Content-Disposition": f"attachment; filename=guests_{event_id}.csv"}
     )
 
 @api_router.post("/events/{event_id}/import-csv")
 async def import_guests_csv(event_id: str, data: CSVImportData):
     event = await db.events.find_one({"id": event_id})
     if not event:
-        raise HTTPException(status_code=404, detail="Evento no encontrado")
+        raise HTTPException(status_code=404, detail="Event not found")
     
     try:
         reader = csv.DictReader(io.StringIO(data.csv_content))
@@ -366,18 +366,126 @@ async def import_guests_csv(event_id: str, data: CSVImportData):
         for row in reader:
             guest = Guest(
                 event_id=event_id,
-                name=row.get("Nombre", row.get("nombre", row.get("name", ""))),
+                name=row.get("Name", row.get("name", row.get("Nombre", ""))),
                 email=row.get("Email", row.get("email", "")),
-                notes=row.get("Notas", row.get("notas", row.get("notes", ""))),
-                max_guests=int(row.get("Max Invitados", row.get("max_invitados", row.get("max_guests", 1))))
+                notes=row.get("Notes", row.get("notes", row.get("Notas", ""))),
+                max_guests=int(row.get("Max Guests", row.get("max_guests", row.get("Max Invitados", 1))))
             )
             doc = guest.model_dump()
             await db.guests.insert_one(doc)
             imported_count += 1
         
-        return {"message": f"Se importaron {imported_count} invitados exitosamente"}
+        return {"message": f"Successfully imported {imported_count} guests"}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Error al importar CSV: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Error importing CSV: {str(e)}")
+
+# ==================== EMAIL ====================
+
+class SendEmailRequest(BaseModel):
+    guest_id: str
+    invitation_url: str
+
+@api_router.post("/events/{event_id}/send-invitation")
+async def send_invitation_email(event_id: str, data: SendEmailRequest):
+    event = await db.events.find_one({"id": event_id}, {"_id": 0, "password_hash": 0})
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    guest = await db.guests.find_one({"id": data.guest_id, "event_id": event_id}, {"_id": 0})
+    if not guest:
+        raise HTTPException(status_code=404, detail="Guest not found")
+    
+    if not guest.get("email"):
+        raise HTTPException(status_code=400, detail="Guest has no email address")
+    
+    # Format date
+    event_date = event.get("date", "")
+    event_time = event.get("time", "")
+    location_title = event.get("location", {}).get("title", "")
+    location_subtitle = event.get("location", {}).get("subtitle", "")
+    
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: Georgia, serif; background-color: #FAFAF9;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAFAF9; padding: 40px 20px;">
+            <tr>
+                <td align="center">
+                    <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <tr>
+                            <td style="padding: 40px 40px 20px; text-align: center;">
+                                <p style="color: #78716c; font-style: italic; margin: 0 0 10px;">You are invited to</p>
+                                <h1 style="color: #1c1917; font-size: 32px; margin: 0; font-weight: normal;">{event.get("name", "")}</h1>
+                                {f'<p style="color: #57534e; font-style: italic; margin: 10px 0 0;">{event.get("couple_names", "")}</p>' if event.get("couple_names") else ''}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 20px 40px; text-align: center;">
+                                <p style="color: #78716c; margin: 0;">Dear</p>
+                                <h2 style="color: #1c1917; font-size: 24px; margin: 5px 0 20px;">{guest.get("name", "")}</h2>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0 40px;">
+                                <table width="100%" cellpadding="15" cellspacing="0" style="background-color: #f5f5f4; border-radius: 12px;">
+                                    <tr>
+                                        <td align="center" style="border-bottom: 1px solid #e7e5e4;">
+                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Date</p>
+                                            <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{event_date}</p>
+                                        </td>
+                                        <td align="center" style="border-bottom: 1px solid #e7e5e4;">
+                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Time</p>
+                                            <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{event_time}</p>
+                                        </td>
+                                    </tr>
+                                    {f'''<tr>
+                                        <td colspan="2" align="center">
+                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Location</p>
+                                            <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{location_title}</p>
+                                            {f'<p style="color: #78716c; font-size: 14px; margin: 5px 0 0;">{location_subtitle}</p>' if location_subtitle else ''}
+                                        </td>
+                                    </tr>''' if location_title else ''}
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 30px 40px; text-align: center;">
+                                <a href="{data.invitation_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">View Invitation & RSVP</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 20px 40px 40px; text-align: center;">
+                                <p style="color: #a8a29e; font-style: italic; margin: 0;">With love, {event.get("couple_names", "the couple")}</p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
+    """
+    
+    params = {
+        "from": SENDER_EMAIL,
+        "to": [guest.get("email")],
+        "subject": f"You're Invited: {event.get('name', 'Event Invitation')}",
+        "html": html_content
+    }
+    
+    try:
+        email = await asyncio.to_thread(resend.Emails.send, params)
+        return {
+            "success": True,
+            "message": f"Invitation sent to {guest.get('email')}",
+            "email_id": email.get("id")
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
 
 # ==================== STATS ====================
 
