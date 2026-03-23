@@ -14,6 +14,12 @@ import hashlib
 import io
 import csv
 import base64
+import asyncio
+import resend
+
+# Initialize Resend
+resend.api_key = os.environ.get('RESEND_API_KEY', '')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
