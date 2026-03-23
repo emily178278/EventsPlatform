@@ -56,6 +56,7 @@ export default function EventDashboard() {
   const [savingGuest, setSavingGuest] = useState(false);
 
   const [deleteGuestId, setDeleteGuestId] = useState(null);
+  const [sendingEmail, setSendingEmail] = useState(null);
 
   useEffect(() => {
     checkAuth();
