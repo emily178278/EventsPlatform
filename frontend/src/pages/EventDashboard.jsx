@@ -619,14 +619,32 @@ export default function EventDashboard() {
                           }
                         </td>
                         <td>
-                          <button
-                            data-testid={`copy-link-${guest.id}`}
-                            onClick={() => copyLink(guest.unique_link)}
-                            className="link-copy text-xs"
-                          >
-                            <Copy className="w-3 h-3" />
-                            Copy Link
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              data-testid={`copy-link-${guest.id}`}
+                              onClick={() => copyLink(guest.unique_link)}
+                              className="link-copy text-xs"
+                            >
+                              <Copy className="w-3 h-3" />
+                              Copy
+                            </button>
+                            {guest.email && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                data-testid={`send-email-${guest.id}`}
+                                onClick={() => sendInvitationEmail(guest)}
+                                disabled={sendingEmail === guest.id}
+                                className="h-8 px-2 rounded-full text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                              >
+                                {sendingEmail === guest.id ? (
+                                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600" />
+                                ) : (
+                                  <Mail className="w-4 h-4" />
+                                )}
+                              </Button>
+                            )}
+                          </div>
                         </td>
                         <td>
                           <div className="flex items-center gap-1">
