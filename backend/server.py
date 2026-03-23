@@ -385,6 +385,9 @@ class SendEmailRequest(BaseModel):
     guest_id: str
     invitation_url: str
 
+class SendBulkEmailRequest(BaseModel):
+    invitation_base_url: str
+
 @api_router.post("/events/{event_id}/send-invitation")
 async def send_invitation_email(event_id: str, data: SendEmailRequest):
     event = await db.events.find_one({"id": event_id}, {"_id": 0, "password_hash": 0})
@@ -486,6 +489,118 @@ async def send_invitation_email(event_id: str, data: SendEmailRequest):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
+
+@api_router.post("/events/{event_id}/send-all-invitations")
+async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
+    event = await db.events.find_one({"id": event_id}, {"_id": 0, "password_hash": 0})
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    # Get all guests with email
+    guests = await db.guests.find({"event_id": event_id, "email": {"$ne": ""}}, {"_id": 0}).to_list(1000)
+    
+    if not guests:
+        raise HTTPException(status_code=400, detail="No guests with email addresses found")
+    
+    event_date = event.get("date", "")
+    event_time = event.get("time", "")
+    location_title = event.get("location", {}).get("title", "")
+    location_subtitle = event.get("location", {}).get("subtitle", "")
+    
+    sent_count = 0
+    failed_count = 0
+    errors = []
+    
+    for guest in guests:
+        invitation_url = f"{data.invitation_base_url}/invitacion/{guest.get('unique_link')}"
+        
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: Georgia, serif; background-color: #FAFAF9;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAFAF9; padding: 40px 20px;">
+                <tr>
+                    <td align="center">
+                        <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                            <tr>
+                                <td style="padding: 40px 40px 20px; text-align: center;">
+                                    <p style="color: #78716c; font-style: italic; margin: 0 0 10px;">You are invited to</p>
+                                    <h1 style="color: #1c1917; font-size: 32px; margin: 0; font-weight: normal;">{event.get("name", "")}</h1>
+                                    {f'<p style="color: #57534e; font-style: italic; margin: 10px 0 0;">{event.get("couple_names", "")}</p>' if event.get("couple_names") else ''}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 20px 40px; text-align: center;">
+                                    <p style="color: #78716c; margin: 0;">Dear</p>
+                                    <h2 style="color: #1c1917; font-size: 24px; margin: 5px 0 20px;">{guest.get("name", "")}</h2>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0 40px;">
+                                    <table width="100%" cellpadding="15" cellspacing="0" style="background-color: #f5f5f4; border-radius: 12px;">
+                                        <tr>
+                                            <td align="center" style="border-bottom: 1px solid #e7e5e4;">
+                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Date</p>
+                                                <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{event_date}</p>
+                                            </td>
+                                            <td align="center" style="border-bottom: 1px solid #e7e5e4;">
+                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Time</p>
+                                                <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{event_time}</p>
+                                            </td>
+                                        </tr>
+                                        {f'''<tr>
+                                            <td colspan="2" align="center">
+                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Location</p>
+                                                <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{location_title}</p>
+                                                {f'<p style="color: #78716c; font-size: 14px; margin: 5px 0 0;">{location_subtitle}</p>' if location_subtitle else ''}
+                                            </td>
+                                        </tr>''' if location_title else ''}
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 30px 40px; text-align: center;">
+                                    <a href="{invitation_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">View Invitation & RSVP</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 20px 40px 40px; text-align: center;">
+                                    <p style="color: #a8a29e; font-style: italic; margin: 0;">With love, {event.get("couple_names", "the couple")}</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </body>
+        </html>
+        """
+        
+        params = {
+            "from": SENDER_EMAIL,
+            "to": [guest.get("email")],
+            "subject": f"You're Invited: {event.get('name', 'Event Invitation')}",
+            "html": html_content
+        }
+        
+        try:
+            await asyncio.to_thread(resend.Emails.send, params)
+            sent_count += 1
+        except Exception as e:
+            failed_count += 1
+            errors.append(f"{guest.get('name')}: {str(e)}")
+    
+    return {
+        "success": True,
+        "sent": sent_count,
+        "failed": failed_count,
+        "total": len(guests),
+        "errors": errors if errors else None
+    }
 
 # ==================== STATS ====================
 
