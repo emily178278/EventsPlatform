@@ -4,7 +4,7 @@ import axios from "axios";
 import { 
   ArrowLeft, Users, UserCheck, UserX, Clock, Plus, Trash2, 
   Edit, Copy, Download, Upload, Filter, Search, ExternalLink,
-  CheckCircle, XCircle, HelpCircle, Gift, MessageCircle
+  CheckCircle, XCircle, HelpCircle, Gift, MessageCircle, Mail, Send
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
