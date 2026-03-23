@@ -220,6 +220,26 @@ export default function EventDashboard() {
     }
   };
 
+  const sendAllInvitations = async () => {
+    const guestsWithEmail = guests.filter(g => g.email);
+    if (guestsWithEmail.length === 0) {
+      toast.error("No guests with email addresses");
+      return;
+    }
+    
+    setSendingAll(true);
+    try {
+      const response = await axios.post(`${API}/events/${eventId}/send-all-invitations`, {
+        invitation_base_url: FRONTEND_URL
+      });
+      toast.success(`Sent ${response.data.sent} invitations${response.data.failed > 0 ? `, ${response.data.failed} failed` : ''}`);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Failed to send invitations");
+    } finally {
+      setSendingAll(false);
+    }
+  };
+
   const handleExportCSV = async () => {
     try {
       const response = await axios.get(`${API}/events/${eventId}/export-csv`, {
