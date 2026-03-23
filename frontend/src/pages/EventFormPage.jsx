@@ -208,11 +208,12 @@ export default function EventFormPage() {
       if (isEditing) {
         await axios.put(`${API}/events/${eventId}`, payload);
         toast.success("Event updated successfully");
+        navigate(`/evento/${eventId}`);
       } else {
-        await axios.post(`${API}/events`, payload);
+        const response = await axios.post(`${API}/events`, payload);
         toast.success("Event created successfully");
+        navigate("/");
       }
-      navigate("/");
     } catch (error) {
       toast.error(isEditing ? "Error updating event" : "Error creating event");
     } finally {
@@ -691,7 +692,7 @@ export default function EventFormPage() {
               type="button"
               variant="outline"
               data-testid="cancel-btn"
-              onClick={() => navigate("/")}
+              onClick={() => navigate(isEditing ? `/evento/${eventId}` : "/")}
               className="rounded-full px-8"
             >
               Cancel
