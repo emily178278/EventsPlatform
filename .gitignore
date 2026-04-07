@@ -79,3 +79,7 @@ agenthub/agents/youtube/db
 # Mobile development
 android-sdk/ archive.zip
 archive.zip
+-e 
+# Environment files
+*.env
+*.env.*
