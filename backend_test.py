@@ -6,7 +6,7 @@ import io
 import csv
 
 class WeddingEventAPITester:
-    def __init__(self, base_url="https://invitehub-15.preview.emergentagent.com/api"):
+    def __init__(self, base_url="https://invitation-dashboard.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.tests_run = 0
         self.tests_passed = 0
