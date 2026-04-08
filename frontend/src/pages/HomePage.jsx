@@ -196,7 +196,7 @@ export default function HomePage() {
                         <h3 className="text-xl font-serif text-stone-900 group-hover:text-stone-700 transition-colors">
                           {event.name}
                         </h3>
-                        <Lock className="w-4 h-4 text-stone-400" />
+                        {event.has_password && <Lock className="w-4 h-4 text-stone-400" />}
                       </div>
                       {event.couple_names && (
                         <p className="text-sm font-accent italic text-stone-500">

@@ -63,12 +63,25 @@ export default function EventDashboard() {
     checkAuth();
   }, [eventId]);
 
-  const checkAuth = () => {
+  const checkAuth = async () => {
     const storedAuth = sessionStorage.getItem(`event_auth_${eventId}`);
     if (storedAuth === "true") {
       setAuthenticated(true);
       fetchData();
-    } else {
+      return;
+    }
+    
+    try {
+      const response = await axios.get(`${API}/events/${eventId}`);
+      const eventData = response.data;
+      if (!eventData.has_password) {
+        sessionStorage.setItem(`event_auth_${eventId}`, "true");
+        setAuthenticated(true);
+        fetchData();
+      } else {
+        setLoading(false);
+      }
+    } catch {
       setLoading(false);
     }
   };

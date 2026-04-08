@@ -6,7 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, model_validator
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
@@ -57,7 +57,7 @@ class EventCreate(BaseModel):
     date: str
     time: str
     location: LocationModel
-    password: str
+    password: Optional[str] = None
     registry: List[RegistryItem] = []
     invitation_image: str = ""  # Base64 or URL
     couple_names: str = ""
@@ -87,7 +87,8 @@ class Event(BaseModel):
     date: str
     time: str
     location: LocationModel
-    password_hash: str
+    password_hash: str = ""
+    has_password: bool = False
     registry: List[RegistryItem] = []
     invitation_image: str = ""
     couple_names: str = ""
@@ -96,6 +97,12 @@ class Event(BaseModel):
     background_music: str = ""
     custom_questions: List[CustomQuestion] = []
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+    @model_validator(mode='after')
+    def compute_has_password(self):
+        if self.password_hash:
+            self.has_password = True
+        return self
 
 class GuestCreate(BaseModel):
     name: str
@@ -152,12 +159,19 @@ async def root():
 
 @api_router.post("/events", response_model=Event)
 async def create_event(event_data: EventCreate):
+    pwd_hash = ""
+    has_pwd = False
+    if event_data.password:
+        pwd_hash = hash_password(event_data.password)
+        has_pwd = True
+
     event = Event(
         name=event_data.name,
         date=event_data.date,
         time=event_data.time,
         location=event_data.location,
-        password_hash=hash_password(event_data.password),
+        password_hash=pwd_hash,
+        has_password=has_pwd,
         registry=event_data.registry,
         invitation_image=event_data.invitation_image,
         couple_names=event_data.couple_names,
@@ -192,7 +206,9 @@ async def update_event(event_id: str, event_data: EventUpdate):
     for key, value in event_data.model_dump(exclude_unset=True).items():
         if value is not None:
             if key == "password":
-                update_dict["password_hash"] = hash_password(value)
+                if value:
+                    update_dict["password_hash"] = hash_password(value)
+                    update_dict["has_password"] = True
             elif key == "location":
                 update_dict["location"] = value
             else:
@@ -219,7 +235,10 @@ async def verify_event_password(event_id: str, data: PasswordVerify):
     if not event:
         raise HTTPException(status_code=404, detail="Evento no encontrado")
     
-    if verify_password(data.password, event["password_hash"]):
+    if not event.get("has_password", bool(event.get("password_hash"))):
+        return {"valid": True}
+    
+    if verify_password(data.password, event.get("password_hash", "")):
         return {"valid": True}
     return {"valid": False}
 

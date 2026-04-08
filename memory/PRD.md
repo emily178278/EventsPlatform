@@ -27,9 +27,9 @@ Crear un dashboard de eventos sin papel para gestionar invitaciones digitales co
 1. **Organizador de eventos/bodas**: Crea eventos, gestiona invitados, ve estadísticas
 2. **Invitado**: Recibe link único, confirma asistencia, ve detalles del evento
 
-## Funcionalidades Implementadas ✅
+## Funcionalidades Implementadas
 - [x] CRUD completo de eventos (crear, editar, eliminar)
-- [x] Contraseña para proteger acceso al panel de evento
+- [x] Contraseña OPCIONAL para proteger acceso al panel de evento
 - [x] CRUD de invitados con max_guests personalizable
 - [x] Generación de links únicos por invitado
 - [x] Página pública de invitación con RSVP
@@ -45,22 +45,26 @@ Crear un dashboard de eventos sin papel para gestionar invitaciones digitales co
 - [x] Exportar lista CSV
 - [x] Subir imagen de invitación personalizada
 - [x] Soporte múltiples eventos
-- [x] Interfaz 100% en español
+- [x] Interfaz 100% en inglés
 - [x] Diseño elegante minimalista
+- [x] Música de fondo en invitaciones
+- [x] Preguntas personalizadas en RSVP
+- [x] Envío de emails individual via Resend
+- [x] Envío masivo de emails (Send All) via Resend
 
 ## Backlog - Próximas Mejoras
 ### P0 (Crítico)
 - Ninguno pendiente
 
 ### P1 (Alta prioridad)
-- [ ] Integración SendGrid para envío de emails
-- [ ] Notificaciones cuando un invitado confirma
+- [ ] Verificar exportación CSV incluye respuestas a preguntas personalizadas
+- [ ] Mejorar robustez del envío masivo de emails para listas grandes
 
 ### P2 (Media prioridad)
+- [ ] Compartir por WhatsApp (botón wa.me)
 - [ ] QR code para cada invitación
 - [ ] Recordatorios automáticos para pendientes
 - [ ] Galería de plantillas de invitación
 - [ ] Exportar a PDF
 
-## Fecha de creación: Enero 2025
-## Última actualización: Enero 2025
+## Última actualización: Febrero 2026

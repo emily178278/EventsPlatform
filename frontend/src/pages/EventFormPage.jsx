@@ -192,11 +192,6 @@ export default function EventFormPage() {
       return;
     }
 
-    if (!isEditing && !formData.password) {
-      toast.error("Password is required to create an event");
-      return;
-    }
-
     setLoading(true);
     try {
       const payload = { ...formData };
@@ -326,7 +321,7 @@ export default function EventFormPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                  Event Password {!isEditing && "*"}
+                  Event Password
                 </Label>
                 <Input
                   id="password"
@@ -335,12 +330,14 @@ export default function EventFormPage() {
                   data-testid="event-password-input"
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder={isEditing ? "Leave empty to keep current" : "Password to protect the event"}
+                  placeholder={isEditing ? "Leave empty to keep current" : "Optional - protect event access"}
                   className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400"
-                  required={!isEditing}
                 />
                 <p className="text-xs text-stone-500">
-                  This password protects access to the event admin panel.
+                  {isEditing 
+                    ? "Leave empty to keep current password. This password protects access to the event admin panel."
+                    : "Optional. If set, a password will be required to access the event admin panel."
+                  }
                 </p>
               </div>
             </CardContent>
