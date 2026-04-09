@@ -16,6 +16,8 @@ import csv
 import base64
 import asyncio
 import resend
+import re
+import unicodedata
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -83,6 +85,7 @@ class EventUpdate(BaseModel):
 class Event(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    slug: str = ""
     name: str
     date: str
     time: str
@@ -145,6 +148,15 @@ class CSVImportData(BaseModel):
 
 # ==================== HELPER FUNCTIONS ====================
 
+def generate_slug(text: str) -> str:
+    text = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode('ascii')
+    text = text.lower().strip()
+    text = re.sub(r'[^a-z0-9\s-]', '', text)
+    text = re.sub(r'[\s]+', '-', text)
+    text = re.sub(r'-+', '-', text)
+    text = text.strip('-')
+    return text or 'event'
+
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
 
@@ -165,8 +177,17 @@ async def create_event(event_data: EventCreate):
         pwd_hash = hash_password(event_data.password)
         has_pwd = True
 
+    slug_source = event_data.couple_names or event_data.name
+    base_slug = generate_slug(slug_source)
+    slug = base_slug
+    counter = 2
+    while await db.events.find_one({"slug": slug}):
+        slug = f"{base_slug}-{counter}"
+        counter += 1
+
     event = Event(
         name=event_data.name,
+        slug=slug,
         date=event_data.date,
         time=event_data.time,
         location=event_data.location,
@@ -187,7 +208,26 @@ async def create_event(event_data: EventCreate):
 @api_router.get("/events", response_model=List[Event])
 async def get_events():
     events = await db.events.find({}, {"_id": 0}).to_list(1000)
+    # Auto-migrate: generate slugs for events that don't have one
+    for event_data in events:
+        if not event_data.get("slug"):
+            slug_source = event_data.get("couple_names") or event_data.get("name", "event")
+            base_slug = generate_slug(slug_source)
+            slug = base_slug
+            counter = 2
+            while await db.events.find_one({"slug": slug}):
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            await db.events.update_one({"id": event_data["id"]}, {"$set": {"slug": slug}})
+            event_data["slug"] = slug
     return events
+
+@api_router.get("/events/by-slug/{slug}", response_model=Event)
+async def get_event_by_slug(slug: str):
+    event = await db.events.find_one({"slug": slug}, {"_id": 0})
+    if not event:
+        raise HTTPException(status_code=404, detail="Evento no encontrado")
+    return event
 
 @api_router.get("/events/{event_id}", response_model=Event)
 async def get_event(event_id: str):
@@ -214,6 +254,21 @@ async def update_event(event_id: str, event_data: EventUpdate):
             else:
                 update_dict[key] = value
     
+    if "couple_names" in update_dict or "name" in update_dict:
+        new_couple = update_dict.get("couple_names", event.get("couple_names", ""))
+        new_name = update_dict.get("name", event.get("name", ""))
+        slug_source = new_couple or new_name
+        base_slug = generate_slug(slug_source)
+        slug = base_slug
+        counter = 2
+        while True:
+            existing = await db.events.find_one({"slug": slug})
+            if not existing or existing.get("id") == event_id:
+                break
+            slug = f"{base_slug}-{counter}"
+            counter += 1
+        update_dict["slug"] = slug
+
     if update_dict:
         await db.events.update_one({"id": event_id}, {"$set": update_dict})
     

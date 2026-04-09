@@ -140,7 +140,7 @@ export default function HomePage() {
             </h1>
             <p className="text-stone-500 mt-1">Created by Emily Hajar</p>
           </div>
-          <Link to="/evento/nuevo">
+          <Link to="/event/new">
             <Button 
               data-testid="create-event-btn"
               className="bg-stone-900 text-white hover:bg-stone-800 rounded-full px-6 py-3 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
@@ -169,7 +169,7 @@ export default function HomePage() {
             <p className="text-stone-500 mb-8 max-w-md mx-auto">
               Create your first event and start sending elegant digital invitations.
             </p>
-            <Link to="/evento/nuevo">
+            <Link to="/event/new">
               <Button 
                 data-testid="create-first-event-btn"
                 className="bg-stone-900 text-white hover:bg-stone-800 rounded-full px-8 py-3"
@@ -187,7 +187,7 @@ export default function HomePage() {
                 data-testid={`event-card-${event.id}`}
                 className="bg-white border border-stone-100 shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl overflow-hidden cursor-pointer group animate-slide-up"
                 style={{ animationDelay: `${index * 0.1}s` }}
-                onClick={() => navigate(`/evento/${event.id}`)}
+                onClick={() => navigate(`/event/${event.slug || event.id}`)}
               >
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
@@ -227,7 +227,7 @@ export default function HomePage() {
                       className="flex-1 text-stone-600 hover:text-stone-900 hover:bg-stone-100 rounded-full"
                       onClick={(e) => {
                         e.stopPropagation();
-                        navigate(`/evento/${event.id}/editar`);
+                        navigate(`/event/${event.slug || event.id}/edit`);
                       }}
                     >
                       <Edit className="w-4 h-4 mr-2" />

@@ -36,7 +36,8 @@ const FRONTEND_URL = window.location.origin;
 
 export default function EventDashboard() {
   const navigate = useNavigate();
-  const { eventId } = useParams();
+  const { eventSlug } = useParams();
+  const [eventId, setEventId] = useState(null);
   const fileInputRef = useRef(null);
 
   const [event, setEvent] = useState(null);
@@ -44,6 +45,7 @@ export default function EventDashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [needsPassword, setNeedsPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
@@ -60,41 +62,47 @@ export default function EventDashboard() {
   const [sendingAll, setSendingAll] = useState(false);
 
   useEffect(() => {
-    checkAuth();
-  }, [eventId]);
+    resolveSlug();
+  }, [eventSlug]);
 
-  const checkAuth = async () => {
-    const storedAuth = sessionStorage.getItem(`event_auth_${eventId}`);
-    if (storedAuth === "true") {
-      setAuthenticated(true);
-      fetchData();
-      return;
-    }
-    
+  const resolveSlug = async () => {
     try {
-      const response = await axios.get(`${API}/events/${eventId}`);
+      const response = await axios.get(`${API}/events/by-slug/${eventSlug}`);
       const eventData = response.data;
-      if (!eventData.has_password) {
-        sessionStorage.setItem(`event_auth_${eventId}`, "true");
+      setEventId(eventData.id);
+      
+      const storedAuth = sessionStorage.getItem(`event_auth_${eventData.id}`);
+      if (storedAuth === "true") {
         setAuthenticated(true);
-        fetchData();
+        fetchDataWithId(eventData.id);
+        return;
+      }
+      
+      if (!eventData.has_password) {
+        sessionStorage.setItem(`event_auth_${eventData.id}`, "true");
+        setAuthenticated(true);
+        fetchDataWithId(eventData.id);
       } else {
+        setNeedsPassword(true);
         setLoading(false);
       }
     } catch {
-      setLoading(false);
+      toast.error("Event not found");
+      navigate("/");
     }
   };
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
+    if (!eventId) return;
     try {
       const response = await axios.post(`${API}/events/${eventId}/verify-password`, { password });
       if (response.data.valid) {
         sessionStorage.setItem(`event_auth_${eventId}`, "true");
         setAuthenticated(true);
+        setNeedsPassword(false);
         setPasswordError("");
-        fetchData();
+        fetchDataWithId(eventId);
       } else {
         setPasswordError("Incorrect password");
       }
@@ -103,13 +111,13 @@ export default function EventDashboard() {
     }
   };
 
-  const fetchData = async () => {
+  const fetchDataWithId = async (id) => {
     setLoading(true);
     try {
       const [eventRes, guestsRes, statsRes] = await Promise.all([
-        axios.get(`${API}/events/${eventId}`),
-        axios.get(`${API}/events/${eventId}/guests`),
-        axios.get(`${API}/events/${eventId}/stats`)
+        axios.get(`${API}/events/${id}`),
+        axios.get(`${API}/events/${id}/guests`),
+        axios.get(`${API}/events/${id}/stats`)
       ]);
       setEvent(eventRes.data);
       setGuests(guestsRes.data);
@@ -123,6 +131,7 @@ export default function EventDashboard() {
   };
 
   const fetchGuests = async () => {
+    if (!eventId) return;
     try {
       const [guestsRes, statsRes] = await Promise.all([
         axios.get(`${API}/events/${eventId}/guests`),
@@ -313,8 +322,17 @@ export default function EventDashboard() {
     return date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
   };
 
-  // Password Screen
-  if (!authenticated) {
+  // Loading Screen
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-stone-900"></div>
+      </div>
+    );
+  }
+
+  // Password Screen - only shown when event explicitly requires password
+  if (needsPassword && !authenticated) {
     return (
       <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
         <Card className="w-full max-w-md rounded-2xl shadow-lg">
@@ -361,7 +379,7 @@ export default function EventDashboard() {
     );
   }
 
-  if (loading) {
+  if (!authenticated) {
     return (
       <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-stone-900"></div>
@@ -396,7 +414,7 @@ export default function EventDashboard() {
             <Button
               data-testid="edit-event-btn"
               variant="outline"
-              onClick={() => navigate(`/evento/${eventId}/editar`)}
+              onClick={() => navigate(`/event/${eventSlug}/edit`)}
               className="rounded-full"
             >
               <Edit className="w-4 h-4 mr-2" />

@@ -13,9 +13,9 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/evento/nuevo" element={<EventFormPage />} />
-          <Route path="/evento/:eventId/editar" element={<EventFormPage />} />
-          <Route path="/evento/:eventId" element={<EventDashboard />} />
+          <Route path="/event/new" element={<EventFormPage />} />
+          <Route path="/event/:eventSlug/edit" element={<EventFormPage />} />
+          <Route path="/event/:eventSlug" element={<EventDashboard />} />
           <Route path="/invitacion/:uniqueLink" element={<InvitationPage />} />
         </Routes>
       </BrowserRouter>

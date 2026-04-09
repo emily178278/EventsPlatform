@@ -14,8 +14,9 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export default function EventFormPage() {
   const navigate = useNavigate();
-  const { eventId } = useParams();
-  const isEditing = !!eventId;
+  const { eventSlug } = useParams();
+  const [eventId, setEventId] = useState(null);
+  const isEditing = !!eventSlug;
   const fileInputRef = useRef(null);
   const audioInputRef = useRef(null);
   const audioPlayerRef = useRef(null);
@@ -41,15 +42,16 @@ export default function EventFormPage() {
 
   useEffect(() => {
     if (isEditing) {
-      fetchEvent();
+      resolveAndFetchEvent();
     }
-  }, [eventId]);
+  }, [eventSlug]);
 
-  const fetchEvent = async () => {
+  const resolveAndFetchEvent = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${API}/events/${eventId}`);
+      const response = await axios.get(`${API}/events/by-slug/${eventSlug}`);
       const event = response.data;
+      setEventId(event.id);
       setFormData({
         name: event.name || "",
         date: event.date || "",
@@ -203,7 +205,8 @@ export default function EventFormPage() {
       if (isEditing) {
         await axios.put(`${API}/events/${eventId}`, payload);
         toast.success("Event updated successfully");
-        navigate(`/evento/${eventId}`);
+        const updatedEvent = await axios.get(`${API}/events/${eventId}`);
+        navigate(`/event/${updatedEvent.data.slug}`);
       } else {
         const response = await axios.post(`${API}/events`, payload);
         toast.success("Event created successfully");
@@ -689,7 +692,7 @@ export default function EventFormPage() {
               type="button"
               variant="outline"
               data-testid="cancel-btn"
-              onClick={() => navigate(isEditing ? `/evento/${eventId}` : "/")}
+              onClick={() => navigate(isEditing ? `/event/${eventSlug}` : "/")}
               className="rounded-full px-8"
             >
               Cancel
