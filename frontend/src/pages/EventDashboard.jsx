@@ -199,7 +199,7 @@ export default function EventDashboard() {
   };
 
   const copyLink = async (uniqueLink) => {
-    const link = `${FRONTEND_URL}/invitacion/${uniqueLink}`;
+    const link = `${FRONTEND_URL}/invitation/${uniqueLink}`;
     try {
       await navigator.clipboard.writeText(link);
       toast.success("Link copied to clipboard");
@@ -229,7 +229,7 @@ export default function EventDashboard() {
     
     setSendingEmail(guest.id);
     try {
-      const invitationUrl = `${FRONTEND_URL}/invitacion/${guest.unique_link}`;
+      const invitationUrl = `${FRONTEND_URL}/invitation/${guest.unique_link}`;
       await axios.post(`${API}/events/${eventId}/send-invitation`, {
         guest_id: guest.id,
         invitation_url: invitationUrl

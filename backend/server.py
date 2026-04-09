@@ -586,7 +586,7 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
     errors = []
     
     for guest in guests:
-        invitation_url = f"{data.invitation_base_url}/invitacion/{guest.get('unique_link')}"
+        invitation_url = f"{data.invitation_base_url}/invitation/{guest.get('unique_link')}"
         
         html_content = f"""
         <!DOCTYPE html>
