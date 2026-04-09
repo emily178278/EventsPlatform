@@ -394,16 +394,7 @@ export default function EventDashboard() {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="sm"
-                data-testid="back-to-home"
-                onClick={() => navigate("/")}
-                className="rounded-full"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back
-              </Button>
+            
               <div>
                 <h1 className="text-2xl md:text-3xl font-serif text-stone-900">{event?.name}</h1>
                 <p className="text-stone-500 text-sm">

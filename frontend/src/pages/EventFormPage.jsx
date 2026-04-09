@@ -236,7 +236,7 @@ export default function EventFormPage() {
             variant="ghost"
             size="sm"
             data-testid="back-btn"
-            onClick={() => navigate("/")}
+            onClick={() => navigate(isEditing ? `/event/${eventSlug}` : "/")}
             className="rounded-full"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
