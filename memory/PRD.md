@@ -32,6 +32,8 @@ Crear un dashboard de eventos sin papel para gestionar invitaciones digitales co
 - [x] Contraseña OPCIONAL para proteger acceso al panel de evento
 - [x] URLs amigables con slugs (/event/john-carolyn en vez de /evento/uuid)
 - [x] Favicon personalizado
+- [x] Ruta de invitación cambiada a /invitation/ (en vez de /invitacion/)
+- [x] Página pública /create para crear eventos sin acceder al panel principal
 - [x] CRUD de invitados con max_guests personalizable
 - [x] Generación de links únicos por invitado
 - [x] Página pública de invitación con RSVP
