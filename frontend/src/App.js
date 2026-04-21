@@ -15,6 +15,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/create" element={<PublicCreatePage />} />
+          <Route path="/create/:accessToken" element={<PublicCreatePage />} />
           <Route path="/event/new" element={<EventFormPage />} />
           <Route path="/event/:eventSlug/edit" element={<EventFormPage />} />
           <Route path="/event/:eventSlug" element={<EventDashboard />} />

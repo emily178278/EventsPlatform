@@ -9,7 +9,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import hashlib
 import io
 import csv
@@ -18,6 +18,7 @@ import asyncio
 import resend
 import re
 import unicodedata
+import secrets
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -30,6 +31,7 @@ db = client[os.environ['DB_NAME']]
 # Initialize Resend
 resend.api_key = os.environ.get('RESEND_API_KEY', '')
 SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+WOOCOMMERCE_API_SECRET = os.environ.get('WOOCOMMERCE_API_SECRET', '')
 
 # Create the main app
 app = FastAPI()
@@ -151,6 +153,25 @@ class PasswordVerify(BaseModel):
 class CSVImportData(BaseModel):
     csv_content: str
 
+# ==================== ACCESS TOKEN MODELS ====================
+
+class AccessToken(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    token: str = Field(default_factory=lambda: secrets.token_urlsafe(16))
+    order_id: str = ""
+    customer_email: str = ""
+    customer_name: str = ""
+    status: str = "active"  # active, used, expired
+    event_id: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    expires_at: str = Field(default_factory=lambda: (datetime.now(timezone.utc) + timedelta(days=30)).isoformat())
+
+class TokenGenerateRequest(BaseModel):
+    order_id: str = ""
+    customer_email: str = ""
+    customer_name: str = ""
+    api_secret: str
+
 # ==================== HELPER FUNCTIONS ====================
 
 def generate_slug(text: str) -> str:
@@ -173,6 +194,65 @@ def verify_password(password: str, hashed: str) -> bool:
 @api_router.get("/")
 async def root():
     return {"message": "API de Eventos Sin Papel"}
+
+# ==================== ACCESS TOKENS ====================
+
+@api_router.post("/tokens/generate")
+async def generate_access_token(data: TokenGenerateRequest):
+    if data.api_secret != WOOCOMMERCE_API_SECRET:
+        raise HTTPException(status_code=403, detail="Invalid API secret")
+    
+    token = AccessToken(
+        order_id=data.order_id,
+        customer_email=data.customer_email,
+        customer_name=data.customer_name
+    )
+    doc = token.model_dump()
+    await db.access_tokens.insert_one(doc)
+    
+    return {
+        "success": True,
+        "token": token.token,
+        "create_url": f"/create/{token.token}",
+        "expires_at": token.expires_at
+    }
+
+@api_router.get("/tokens/{token}/validate")
+async def validate_token(token: str):
+    token_doc = await db.access_tokens.find_one({"token": token}, {"_id": 0})
+    if not token_doc:
+        return {"valid": False, "reason": "Token not found"}
+    
+    if token_doc["status"] == "used":
+        return {"valid": False, "reason": "This link has already been used to create an event", "event_id": token_doc.get("event_id", "")}
+    
+    if datetime.fromisoformat(token_doc["expires_at"]) < datetime.now(timezone.utc):
+        await db.access_tokens.update_one({"token": token}, {"$set": {"status": "expired"}})
+        return {"valid": False, "reason": "This link has expired"}
+    
+    return {
+        "valid": True,
+        "customer_email": token_doc.get("customer_email", ""),
+        "customer_name": token_doc.get("customer_name", ""),
+        "order_id": token_doc.get("order_id", "")
+    }
+
+@api_router.post("/tokens/{token}/consume")
+async def consume_token(token: str, event_id: str = ""):
+    token_doc = await db.access_tokens.find_one({"token": token}, {"_id": 0})
+    if not token_doc:
+        raise HTTPException(status_code=404, detail="Token not found")
+    
+    if token_doc["status"] == "used":
+        raise HTTPException(status_code=400, detail="Token already used")
+    
+    await db.access_tokens.update_one(
+        {"token": token},
+        {"$set": {"status": "used", "event_id": event_id}}
+    )
+    return {"success": True}
+
+# ==================== EVENT ROUTES ====================
 
 @api_router.post("/events", response_model=Event)
 async def create_event(event_data: EventCreate):

@@ -1,7 +1,7 @@
-import { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useRef, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import { ArrowLeft, Upload, Plus, Trash2, X, Music, Play, Pause, HelpCircle, Link as LinkIcon, Copy, CheckCircle, Mail } from "lucide-react";
+import { ArrowLeft, Upload, Plus, Trash2, X, Music, Play, Pause, HelpCircle, Link as LinkIcon, Copy, CheckCircle, Mail, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,7 @@ const FRONTEND_URL = window.location.origin;
 
 export default function PublicCreatePage() {
   const navigate = useNavigate();
+  const { accessToken } = useParams();
   const fileInputRef = useRef(null);
   const audioInputRef = useRef(null);
   const audioPlayerRef = useRef(null);
@@ -26,6 +27,10 @@ export default function PublicCreatePage() {
   const [createdEvent, setCreatedEvent] = useState(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+
+  // Token validation state
+  const [tokenStatus, setTokenStatus] = useState(accessToken ? "loading" : "none"); // none, loading, valid, invalid
+  const [tokenError, setTokenError] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -42,6 +47,34 @@ export default function PublicCreatePage() {
     registry: [],
     custom_questions: []
   });
+
+  // Validate token on mount
+  useEffect(() => {
+    if (accessToken) {
+      validateToken();
+    }
+  }, [accessToken]);
+
+  const validateToken = async () => {
+    try {
+      const response = await axios.get(`${API}/tokens/${accessToken}/validate`);
+      if (response.data.valid) {
+        setTokenStatus("valid");
+        if (response.data.customer_email) {
+          setFormData(prev => ({ ...prev, creator_email: response.data.customer_email }));
+        }
+        if (response.data.customer_name) {
+          setFormData(prev => ({ ...prev, couple_names: response.data.customer_name }));
+        }
+      } else {
+        setTokenStatus("invalid");
+        setTokenError(response.data.reason || "This link is no longer valid.");
+      }
+    } catch {
+      setTokenStatus("invalid");
+      setTokenError("Could not validate this link. Please contact support.");
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -166,6 +199,15 @@ export default function PublicCreatePage() {
       const newEvent = response.data;
       setCreatedEvent(newEvent);
 
+      // Consume token if using one
+      if (accessToken) {
+        try {
+          await axios.post(`${API}/tokens/${accessToken}/consume`, null, {
+            params: { event_id: newEvent.id }
+          });
+        } catch {}
+      }
+
       // Auto-send dashboard email if creator provided email
       if (formData.creator_email) {
         try {
@@ -176,7 +218,7 @@ export default function PublicCreatePage() {
           });
           setEmailSent(true);
         } catch {
-          // Email failed silently — user still sees success screen with link
+          // Email failed silently
         }
       }
     } catch (error) {
@@ -205,6 +247,46 @@ export default function PublicCreatePage() {
     toast.success("Link copied!");
     setTimeout(() => setLinkCopied(false), 3000);
   };
+
+  // ============ TOKEN LOADING ============
+  if (tokenStatus === "loading") {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-stone-900"></div>
+      </div>
+    );
+  }
+
+  // ============ INVALID TOKEN SCREEN ============
+  if (tokenStatus === "invalid") {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
+        <div className="max-w-md w-full text-center space-y-6">
+          <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto">
+            <AlertTriangle className="w-10 h-10 text-red-500" />
+          </div>
+          <div className="space-y-3">
+            <h1 className="text-2xl md:text-3xl font-serif text-stone-900">
+              Link Not Valid
+            </h1>
+            <p className="text-stone-600 leading-relaxed">
+              {tokenError}
+            </p>
+          </div>
+          <Card className="rounded-2xl border-stone-100 shadow-sm text-left">
+            <CardContent className="p-6">
+              <p className="text-stone-600 text-sm leading-relaxed">
+                If you believe this is an error, please contact us at{" "}
+                <a href="mailto:contact@events.snapdigital.com.au" className="text-stone-800 underline underline-offset-2 hover:text-stone-900 transition-colors">
+                  contact@events.snapdigital.com.au
+                </a>
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   // ============ SUCCESS SCREEN ============
   if (createdEvent) {

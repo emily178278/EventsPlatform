@@ -37,6 +37,7 @@ Crear un dashboard de eventos sin papel para gestionar invitaciones digitales co
 - [x] Campo de teléfono para invitados
 - [x] Botón de WhatsApp para enviar invitación via wa.me
 - [x] CSV export/import incluye teléfono
+- [x] Sistema de tokens únicos para compras WooCommerce (1 compra = 1 evento)
 - [x] CRUD de invitados con max_guests personalizable
 - [x] Generación de links únicos por invitado
 - [x] Página pública de invitación con RSVP
