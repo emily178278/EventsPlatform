@@ -60,6 +60,8 @@ export default function EventDashboard() {
   const [deleteGuestId, setDeleteGuestId] = useState(null);
   const [sendingEmail, setSendingEmail] = useState(null);
   const [sendingAll, setSendingAll] = useState(false);
+  const [confirmEmailGuest, setConfirmEmailGuest] = useState(null);
+  const [confirmSendAll, setConfirmSendAll] = useState(false);
 
   useEffect(() => {
     resolveSlug();
@@ -530,7 +532,7 @@ export default function EventDashboard() {
                   variant="outline"
                   size="sm"
                   data-testid="send-all-btn"
-                  onClick={sendAllInvitations}
+                  onClick={() => setConfirmSendAll(true)}
                   disabled={sendingAll}
                   className="rounded-full text-blue-600 border-blue-200 hover:bg-blue-50"
                 >
@@ -539,7 +541,7 @@ export default function EventDashboard() {
                   ) : (
                     <Send className="w-4 h-4 mr-2" />
                   )}
-                  {sendingAll ? "Sending..." : "Send All"}
+                  {sendingAll ? "Sending..." : "Send Email to All"}
                 </Button>
                 <Button
                   variant="outline"
@@ -702,7 +704,7 @@ export default function EventDashboard() {
                                 variant="ghost"
                                 size="sm"
                                 data-testid={`send-email-${guest.id}`}
-                                onClick={() => sendInvitationEmail(guest)}
+                                onClick={() => setConfirmEmailGuest(guest)}
                                 disabled={sendingEmail === guest.id}
                                 className="h-8 px-2 rounded-full text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                               >
@@ -869,6 +871,60 @@ export default function EventDashboard() {
               className="bg-red-600 hover:bg-red-700 rounded-full"
             >
               Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Send Email to Single Guest Confirmation */}
+      <AlertDialog open={!!confirmEmailGuest} onOpenChange={() => setConfirmEmailGuest(null)}>
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-serif text-xl">
+              Send email to {confirmEmailGuest?.name}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              An invitation email will be sent to {confirmEmailGuest?.email}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              data-testid="confirm-send-email-btn"
+              onClick={() => {
+                sendInvitationEmail(confirmEmailGuest);
+                setConfirmEmailGuest(null);
+              }}
+              className="bg-stone-900 hover:bg-stone-800 rounded-full"
+            >
+              Send
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Send All Emails Confirmation */}
+      <AlertDialog open={confirmSendAll} onOpenChange={() => setConfirmSendAll(false)}>
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-serif text-xl">
+              Send email to all guests?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              An invitation email will be sent to all guests with an email address ({guests.filter(g => g.email).length} guests).
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              data-testid="confirm-send-all-btn"
+              onClick={() => {
+                sendAllInvitations();
+                setConfirmSendAll(false);
+              }}
+              className="bg-stone-900 hover:bg-stone-800 rounded-full"
+            >
+              Send
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
