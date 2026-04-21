@@ -60,6 +60,7 @@ class EventCreate(BaseModel):
     time: str
     location: LocationModel
     password: Optional[str] = None
+    creator_email: str = ""
     registry: List[RegistryItem] = []
     invitation_image: str = ""  # Base64 or URL
     couple_names: str = ""
@@ -92,6 +93,7 @@ class Event(BaseModel):
     location: LocationModel
     password_hash: str = ""
     has_password: bool = False
+    creator_email: str = ""
     registry: List[RegistryItem] = []
     invitation_image: str = ""
     couple_names: str = ""
@@ -196,6 +198,7 @@ async def create_event(event_data: EventCreate):
         location=event_data.location,
         password_hash=pwd_hash,
         has_password=has_pwd,
+        creator_email=event_data.creator_email,
         registry=event_data.registry,
         invitation_image=event_data.invitation_image,
         couple_names=event_data.couple_names,
@@ -682,7 +685,92 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
         "errors": errors if errors else None
     }
 
-# ==================== STATS ====================
+class SendDashboardEmailRequest(BaseModel):
+    creator_email: str
+    dashboard_url: str
+
+@api_router.post("/events/{event_id}/send-dashboard-email")
+async def send_dashboard_email(event_id: str, data: SendDashboardEmailRequest):
+    event = await db.events.find_one({"id": event_id}, {"_id": 0, "password_hash": 0})
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    event_name = event.get("name", "Your Event")
+    couple = event.get("couple_names", "")
+    event_date = event.get("date", "")
+    event_time = event.get("time", "")
+
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: Georgia, serif; background-color: #FAFAF9;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAFAF9; padding: 40px 20px;">
+            <tr>
+                <td align="center">
+                    <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <tr>
+                            <td style="padding: 40px 40px 20px; text-align: center;">
+                                <h1 style="color: #1c1917; font-size: 28px; margin: 0; font-weight: normal;">Your event is ready!</h1>
+                                {f'<p style="color: #57534e; font-size: 20px; font-style: italic; margin: 10px 0 0;">{couple}</p>' if couple else ''}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px 40px 20px; text-align: center;">
+                                <p style="color: #78716c; margin: 0; line-height: 1.6;">
+                                    Your event <strong>{event_name}</strong> has been successfully created.
+                                </p>
+                                {f'<p style="color: #a8a29e; margin: 8px 0 0;">{event_date} &middot; {event_time}</p>' if event_date else ''}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0 40px 20px;">
+                                <table width="100%" cellpadding="20" cellspacing="0" style="background-color: #f5f5f4; border-radius: 12px;">
+                                    <tr>
+                                        <td>
+                                            <p style="color: #57534e; margin: 0 0 10px; font-size: 14px;">This is your event dashboard link &mdash; save it so you can come back anytime to manage your event, track RSVPs, and make updates:</p>
+                                            <p style="color: #1c1917; margin: 0; word-break: break-all; font-size: 14px; font-family: monospace; background: #ffffff; padding: 10px; border-radius: 8px;">{data.dashboard_url}</p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0 40px 30px; text-align: center;">
+                                <a href="{data.dashboard_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">Go to Event Dashboard</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0 40px 40px; text-align: center;">
+                                <p style="color: #a8a29e; font-size: 13px; margin: 0; line-height: 1.5;">
+                                    If you need any help, don't hesitate to contact us at<br>
+                                    <a href="mailto:contact@events.snapdigital.com.au" style="color: #78716c;">contact@events.snapdigital.com.au</a>
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
+    """
+
+    params = {
+        "from": SENDER_EMAIL,
+        "to": [data.creator_email],
+        "subject": f"Your event is ready: {event_name}",
+        "html": html_content
+    }
+
+    try:
+        email = await asyncio.to_thread(resend.Emails.send, params)
+        return {"success": True, "message": f"Dashboard email sent to {data.creator_email}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
 
 @api_router.get("/events/{event_id}/stats")
 async def get_event_stats(event_id: str):

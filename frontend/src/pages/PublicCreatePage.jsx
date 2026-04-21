@@ -25,6 +25,7 @@ export default function PublicCreatePage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [createdEvent, setCreatedEvent] = useState(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -32,6 +33,7 @@ export default function PublicCreatePage() {
     time: "",
     location: { title: "", subtitle: "" },
     password: "",
+    creator_email: "",
     couple_names: "",
     invitation_image: "",
     background_music: "",
@@ -161,7 +163,22 @@ export default function PublicCreatePage() {
         delete payload.password;
       }
       const response = await axios.post(`${API}/events`, payload);
-      setCreatedEvent(response.data);
+      const newEvent = response.data;
+      setCreatedEvent(newEvent);
+
+      // Auto-send dashboard email if creator provided email
+      if (formData.creator_email) {
+        try {
+          const dashboardUrl = `${FRONTEND_URL}/event/${newEvent.slug}`;
+          await axios.post(`${API}/events/${newEvent.id}/send-dashboard-email`, {
+            creator_email: formData.creator_email,
+            dashboard_url: dashboardUrl
+          });
+          setEmailSent(true);
+        } catch {
+          // Email failed silently — user still sees success screen with link
+        }
+      }
     } catch (error) {
       toast.error("Error creating event");
     } finally {
@@ -234,9 +251,18 @@ export default function PublicCreatePage() {
                 Save this link so you can easily access your event later.
               </p>
 
-              <p className="text-stone-600 leading-relaxed">
-                We'll also send you an email with your event link later today, so you always have it handy.
-              </p>
+              {emailSent ? (
+                <div className="flex items-center gap-2 bg-green-50 text-green-700 rounded-xl p-3">
+                  <CheckCircle className="w-4 h-4 flex-shrink-0" />
+                  <p className="text-sm leading-relaxed">
+                    We've also sent you an email with this information to <strong>{formData.creator_email}</strong>.
+                  </p>
+                </div>
+              ) : formData.creator_email ? (
+                <p className="text-stone-500 text-sm leading-relaxed">
+                  Sending confirmation email...
+                </p>
+              ) : null}
             </CardContent>
           </Card>
 
@@ -291,6 +317,12 @@ export default function PublicCreatePage() {
                   <Label htmlFor="couple_names" className="text-sm font-medium text-stone-600 uppercase tracking-wide">Host Name(s)</Label>
                   <Input id="couple_names" name="couple_names" data-testid="public-couple-names" value={formData.couple_names} onChange={handleChange} placeholder="e.g. John & Sarah" className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400" />
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="creator_email" className="text-sm font-medium text-stone-600 uppercase tracking-wide">Your Email</Label>
+                <Input id="creator_email" name="creator_email" type="email" data-testid="public-creator-email" value={formData.creator_email} onChange={handleChange} placeholder="your@email.com" className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400" />
+                <p className="text-xs text-stone-500">We'll send you a confirmation with your event dashboard link.</p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
