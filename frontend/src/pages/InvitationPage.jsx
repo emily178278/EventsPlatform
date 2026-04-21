@@ -398,7 +398,7 @@ export default function InvitationPage() {
               <div className="space-y-3 animate-slide-up">
                 <Label className="text-stone-700">
                   {rsvpForm.attending 
-                    ? "Message for the couple (optional)" 
+                    ? "Message to the host(s) (optional)" 
                     : "Congratulations message (optional)"}
                 </Label>
                 <Textarea
@@ -407,7 +407,7 @@ export default function InvitationPage() {
                   onChange={(e) => setRsvpForm({ ...rsvpForm, message: e.target.value })}
                   placeholder={rsvpForm.attending 
                     ? "Write a congratulations message..." 
-                    : "Write a message for the couple..."}
+                    : "Write a message to the host(s)..."}
                   className="rounded-xl min-h-[120px] resize-none"
                 />
               </div>

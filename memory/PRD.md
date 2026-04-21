@@ -34,6 +34,9 @@ Crear un dashboard de eventos sin papel para gestionar invitaciones digitales co
 - [x] Favicon personalizado
 - [x] Ruta de invitación cambiada a /invitation/ (en vez de /invitacion/)
 - [x] Página pública /create para crear eventos sin acceder al panel principal
+- [x] Campo de teléfono para invitados
+- [x] Botón de WhatsApp para enviar invitación via wa.me
+- [x] CSV export/import incluye teléfono
 - [x] CRUD de invitados con max_guests personalizable
 - [x] Generación de links únicos por invitado
 - [x] Página pública de invitación con RSVP
@@ -61,11 +64,9 @@ Crear un dashboard de eventos sin papel para gestionar invitaciones digitales co
 - Ninguno pendiente
 
 ### P1 (Alta prioridad)
-- [ ] Verificar exportación CSV incluye respuestas a preguntas personalizadas
 - [ ] Mejorar robustez del envío masivo de emails para listas grandes
 
 ### P2 (Media prioridad)
-- [ ] Compartir por WhatsApp (botón wa.me)
 - [ ] QR code para cada invitación
 - [ ] Recordatorios automáticos para pendientes
 - [ ] Galería de plantillas de invitación

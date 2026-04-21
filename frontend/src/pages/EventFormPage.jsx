@@ -275,7 +275,7 @@ export default function EventFormPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="couple_names" className="text-sm font-medium text-stone-600 uppercase tracking-wide">
-                    Couple Names
+                    Host Name(s)
                   </Label>
                   <Input
                     id="couple_names"
@@ -430,7 +430,7 @@ export default function EventFormPage() {
                     Click to upload your design
                   </p>
                   <p className="text-sm text-stone-500">
-                    Recommended size: 6628 x 4649 px
+                    Recommended size: 2000 × 1400 px (landscape) or 1400 × 2000 px (portrait)
                   </p>
                   <p className="text-xs text-stone-400 mt-2">
                     PNG, JPG up to 10MB

@@ -110,12 +110,14 @@ class Event(BaseModel):
 class GuestCreate(BaseModel):
     name: str
     email: str = ""
+    phone: str = ""
     notes: str = ""
     max_guests: int = 1
 
 class GuestUpdate(BaseModel):
     name: Optional[str] = None
     email: Optional[str] = None
+    phone: Optional[str] = None
     notes: Optional[str] = None
     max_guests: Optional[int] = None
 
@@ -125,6 +127,7 @@ class Guest(BaseModel):
     event_id: str
     name: str
     email: str = ""
+    phone: str = ""
     notes: str = ""
     max_guests: int = 1
     unique_link: str = Field(default_factory=lambda: str(uuid.uuid4())[:8])
@@ -309,6 +312,7 @@ async def create_guest(event_id: str, guest_data: GuestCreate):
         event_id=event_id,
         name=guest_data.name,
         email=guest_data.email,
+        phone=guest_data.phone,
         notes=guest_data.notes,
         max_guests=guest_data.max_guests
     )
@@ -407,12 +411,13 @@ async def export_guests_csv(event_id: str):
     
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Name", "Email", "Notes", "Max Guests", "Status", "Confirmed", "Link"])
+    writer.writerow(["Name", "Email", "Phone", "Notes", "Max Guests", "Status", "Confirmed", "Link"])
     
     for guest in guests:
         writer.writerow([
             guest.get("name", ""),
             guest.get("email", ""),
+            guest.get("phone", ""),
             guest.get("notes", ""),
             guest.get("max_guests", 1),
             guest.get("rsvp_status", "pending"),
@@ -442,6 +447,7 @@ async def import_guests_csv(event_id: str, data: CSVImportData):
                 event_id=event_id,
                 name=row.get("Name", row.get("name", row.get("Nombre", ""))),
                 email=row.get("Email", row.get("email", "")),
+                phone=row.get("Phone", row.get("phone", row.get("Telefono", ""))),
                 notes=row.get("Notes", row.get("notes", row.get("Notas", ""))),
                 max_guests=int(row.get("Max Guests", row.get("max_guests", row.get("Max Invitados", 1))))
             )

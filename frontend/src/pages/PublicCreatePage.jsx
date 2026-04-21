@@ -288,7 +288,7 @@ export default function PublicCreatePage() {
                   <Input id="name" name="name" data-testid="public-event-name" value={formData.name} onChange={handleChange} placeholder="e.g. Wedding John & Sarah" className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400" required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="couple_names" className="text-sm font-medium text-stone-600 uppercase tracking-wide">Couple Names</Label>
+                  <Label htmlFor="couple_names" className="text-sm font-medium text-stone-600 uppercase tracking-wide">Host Name(s)</Label>
                   <Input id="couple_names" name="couple_names" data-testid="public-couple-names" value={formData.couple_names} onChange={handleChange} placeholder="e.g. John & Sarah" className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400" />
                 </div>
               </div>
@@ -347,6 +347,9 @@ export default function PublicCreatePage() {
                 <div data-testid="public-upload-image" className="upload-area" onClick={() => fileInputRef.current?.click()}>
                   <Upload className="w-12 h-12 text-stone-400 mb-4" />
                   <p className="text-stone-600 font-medium mb-1">Click to upload your design</p>
+                  <p className="text-sm text-stone-500">
+                    Recommended size: 2000 × 1400 px (landscape) or 1400 × 2000 px (portrait)
+                  </p>
                   <p className="text-xs text-stone-400 mt-2">PNG, JPG up to 10MB</p>
                 </div>
               )}
@@ -382,6 +385,9 @@ export default function PublicCreatePage() {
                 <div data-testid="public-upload-audio" className="upload-area cursor-pointer" onClick={() => audioInputRef.current?.click()}>
                   <Music className="w-12 h-12 text-stone-400 mb-4" />
                   <p className="text-stone-600 font-medium mb-1">Click to upload music</p>
+                   <p className="text-sm text-stone-500">
+                    Will play when guests open the invitation
+                  </p>
                   <p className="text-xs text-stone-400 mt-2">MP3, WAV, OGG up to 15MB</p>
                 </div>
               )}
