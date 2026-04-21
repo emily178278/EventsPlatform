@@ -583,7 +583,12 @@ async def send_invitation_email(event_id: str, data: SendEmailRequest):
                 <td align="center">
                     <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                         <tr>
-                            <td style="padding: 40px 40px 20px; text-align: center;">
+                            <td style="padding: 30px 40px 10px; text-align: center;">
+                                <img src="https://events-dashboard.snapdigital.com.au/logo-snapevents.png" alt="Snap Events" style="height: 50px; width: auto;" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 20px 40px 20px; text-align: center;">
                                 <p style="color: #78716c; font-style: italic; margin: 0 0 10px;">You are invited to</p>
                                 <h1 style="color: #1c1917; font-size: 32px; margin: 0; font-weight: normal;">{event.get("name", "")}</h1>
                                 {f'<p style="color: #57534e; font-style: italic; margin: 10px 0 0;">{event.get("couple_names", "")}</p>' if event.get("couple_names") else ''}
@@ -690,7 +695,12 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
                     <td align="center">
                         <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                             <tr>
-                                <td style="padding: 40px 40px 20px; text-align: center;">
+                                <td style="padding: 30px 40px 10px; text-align: center;">
+                                    <img src="https://events-dashboard.snapdigital.com.au/logo-snapevents.png" alt="Snap Events" style="height: 50px; width: auto;" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 20px 40px 20px; text-align: center;">
                                     <p style="color: #78716c; font-style: italic; margin: 0 0 10px;">You are invited to</p>
                                     <h1 style="color: #1c1917; font-size: 32px; margin: 0; font-weight: normal;">{event.get("name", "")}</h1>
                                     {f'<p style="color: #57534e; font-style: italic; margin: 10px 0 0;">{event.get("couple_names", "")}</p>' if event.get("couple_names") else ''}
@@ -793,7 +803,12 @@ async def send_dashboard_email(event_id: str, data: SendDashboardEmailRequest):
                 <td align="center">
                     <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                         <tr>
-                            <td style="padding: 40px 40px 20px; text-align: center;">
+                            <td style="padding: 30px 40px 10px; text-align: center;">
+                                <img src="https://events-dashboard.snapdigital.com.au/logo-snapevents.png" alt="Snap Events" style="height: 50px; width: auto;" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 20px 40px 20px; text-align: center;">
                                 <h1 style="color: #1c1917; font-size: 28px; margin: 0; font-weight: normal;">Your event is ready!</h1>
                                 {f'<p style="color: #57534e; font-size: 20px; font-style: italic; margin: 10px 0 0;">{couple}</p>' if couple else ''}
                             </td>
