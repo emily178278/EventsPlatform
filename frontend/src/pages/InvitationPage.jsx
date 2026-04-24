@@ -189,12 +189,13 @@ export default function InvitationPage() {
 
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString(lang === "es" ? "es-ES" : "en-US", { 
+    const formatted = date.toLocaleDateString(lang === "es" ? "es-ES" : "en-US", { 
       weekday: 'long',
       day: 'numeric', 
       month: 'long', 
       year: 'numeric' 
     });
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
   };
 
   if (loading) {
@@ -328,7 +329,7 @@ export default function InvitationPage() {
                 </div>
                 <div>
                   <p className="text-xs text-stone-500 uppercase tracking-wider mb-1">{t.date}</p>
-                  <p className="text-stone-900 capitalize">{formatDate(event.date)}</p>
+                  <p className="text-stone-900">{formatDate(event.date)}</p>
                 </div>
               </div>
 
