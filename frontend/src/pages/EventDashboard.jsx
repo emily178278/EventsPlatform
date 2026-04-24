@@ -237,7 +237,9 @@ export default function EventDashboard() {
         guest_id: guest.id,
         invitation_url: invitationUrl
       });
+      await axios.post(`${API}/events/${eventId}/guests/${guest.id}/mark-sent`);
       toast.success(`Invitation sent to ${guest.email}`);
+      fetchGuests();
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to send email");
     } finally {
@@ -245,12 +247,19 @@ export default function EventDashboard() {
     }
   };
 
-  const openWhatsApp = (guest) => {
+  const [confirmWhatsAppGuest, setConfirmWhatsAppGuest] = useState(null);
+
+  const openWhatsApp = async (guest) => {
     const invitationUrl = `${FRONTEND_URL}/invitation/${guest.unique_link}`;
     const message = `Hi ${guest.name}! You're invited to ${event?.name || "our event"}. Please confirm your attendance here: ${invitationUrl}`;
     const phone = guest.phone.replace(/[^0-9+]/g, "");
     const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
     window.open(waUrl, "_blank");
+    try {
+      await axios.post(`${API}/events/${eventId}/guests/${guest.id}/mark-sent`);
+      fetchGuests();
+    } catch {}
+    setConfirmWhatsAppGuest(null);
   };
 
   const sendAllInvitations = async () => {
@@ -265,7 +274,14 @@ export default function EventDashboard() {
       const response = await axios.post(`${API}/events/${eventId}/send-all-invitations`, {
         invitation_base_url: FRONTEND_URL
       });
+      // Mark all emailed guests as sent
+      for (const g of guestsWithEmail) {
+        try {
+          await axios.post(`${API}/events/${eventId}/guests/${g.id}/mark-sent`);
+        } catch {}
+      }
       toast.success(`Sent ${response.data.sent} invitations${response.data.failed > 0 ? `, ${response.data.failed} failed` : ''}`);
+      fetchGuests();
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to send invitations");
     } finally {
@@ -323,8 +339,11 @@ export default function EventDashboard() {
         return <Badge className="bg-green-100 text-green-800 hover:bg-green-100"><CheckCircle className="w-3 h-3 mr-1" /> Confirmed</Badge>;
       case "declined":
         return <Badge className="bg-red-100 text-red-800 hover:bg-red-100"><XCircle className="w-3 h-3 mr-1" /> Declined</Badge>;
+      case "pending":
+        return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100"><Clock className="w-3 h-3 mr-1" /> Pending</Badge>;
+      case "unsent":
       default:
-        return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100"><HelpCircle className="w-3 h-3 mr-1" /> Pending</Badge>;
+        return <Badge className="bg-stone-100 text-stone-600 hover:bg-stone-100"><Mail className="w-3 h-3 mr-1" /> Unsent</Badge>;
     }
   };
 
@@ -475,12 +494,12 @@ export default function EventDashboard() {
           <Card className="rounded-2xl border-stone-100 shadow-sm">
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
-                  <UserCheck className="w-6 h-6 text-blue-600" />
+                <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center">
+                  <Mail className="w-6 h-6 text-stone-500" />
                 </div>
                 <div>
-                  <p className="text-3xl font-serif font-bold text-stone-900">{stats?.total_confirmed_guests || 0}</p>
-                  <p className="text-sm text-stone-500">Total Guests</p>
+                  <p className="text-3xl font-serif font-bold text-stone-900">{stats?.unsent || 0}</p>
+                  <p className="text-sm text-stone-500">Unsent</p>
                 </div>
               </div>
             </CardContent>
@@ -617,6 +636,13 @@ export default function EventDashboard() {
                 >
                   Declined
                 </button>
+                <button
+                  data-testid="filter-unsent"
+                  onClick={() => setFilter("unsent")}
+                  className={`filter-tab ${filter === "unsent" ? "active" : ""}`}
+                >
+                  Unsent
+                </button>
               </div>
             </div>
 
@@ -720,7 +746,7 @@ export default function EventDashboard() {
                                 variant="ghost"
                                 size="sm"
                                 data-testid={`send-whatsapp-${guest.id}`}
-                                onClick={() => openWhatsApp(guest)}
+                                onClick={() => setConfirmWhatsAppGuest(guest)}
                                 className="h-8 px-2 rounded-full text-green-600 hover:text-green-700 hover:bg-green-50"
                               >
                                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -925,6 +951,30 @@ export default function EventDashboard() {
               className="bg-stone-900 hover:bg-stone-800 rounded-full"
             >
               Send
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Send WhatsApp Confirmation */}
+      <AlertDialog open={!!confirmWhatsAppGuest} onOpenChange={() => setConfirmWhatsAppGuest(null)}>
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-serif text-xl">
+              Send WhatsApp to {confirmWhatsAppGuest?.name}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Open WhatsApp to send the invitation to {confirmWhatsAppGuest?.name}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              data-testid="confirm-send-whatsapp-btn"
+              onClick={() => openWhatsApp(confirmWhatsAppGuest)}
+              className="bg-green-600 hover:bg-green-700 rounded-full"
+            >
+              Open WhatsApp & Send
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

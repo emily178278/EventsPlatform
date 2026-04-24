@@ -135,7 +135,7 @@ class Guest(BaseModel):
     notes: str = ""
     max_guests: int = 1
     unique_link: str = Field(default_factory=lambda: str(uuid.uuid4())[:8])
-    rsvp_status: str = "pending"  # pending, confirmed, declined
+    rsvp_status: str = "unsent"  # unsent, pending, confirmed, declined
     confirmed_guests: int = 0
     congratulations_response: str = ""
     question_answers: dict = {}
@@ -437,6 +437,18 @@ async def delete_guest(event_id: str, guest_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Invitado no encontrado")
     return {"message": "Invitado eliminado exitosamente"}
+
+@api_router.post("/events/{event_id}/guests/{guest_id}/mark-sent")
+async def mark_guest_sent(event_id: str, guest_id: str):
+    guest = await db.guests.find_one({"id": guest_id, "event_id": event_id}, {"_id": 0})
+    if not guest:
+        raise HTTPException(status_code=404, detail="Guest not found")
+    if guest.get("rsvp_status") == "unsent":
+        await db.guests.update_one(
+            {"id": guest_id, "event_id": event_id},
+            {"$set": {"rsvp_status": "pending"}}
+        )
+    return {"success": True}
 
 # ==================== PUBLIC INVITATION ROUTES ====================
 
@@ -875,6 +887,7 @@ async def get_event_stats(event_id: str):
     confirmed = sum(1 for g in guests if g.get("rsvp_status") == "confirmed")
     declined = sum(1 for g in guests if g.get("rsvp_status") == "declined")
     pending = sum(1 for g in guests if g.get("rsvp_status") == "pending")
+    unsent = sum(1 for g in guests if g.get("rsvp_status") == "unsent")
     total_confirmed_guests = sum(g.get("confirmed_guests", 0) for g in guests)
     
     return {
@@ -882,6 +895,7 @@ async def get_event_stats(event_id: str):
         "confirmed": confirmed,
         "declined": declined,
         "pending": pending,
+        "unsent": unsent,
         "total_confirmed_guests": total_confirmed_guests
     }
 
