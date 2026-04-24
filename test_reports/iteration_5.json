@@ -1,0 +1,42 @@
+{
+  "summary": "Multi-language (EN/ES) feature re-tested after main agent added language field to Event and EventUpdate models. Backend: 7/7 tests pass (POST/GET/GET-by-id/GET /api/invitation/{link}/PUT/list all return language, default 'en', explicit 'es' persisted). Frontend: Spanish invitation page renders 9/9 Spanish strings (Querido/a, Confirma tu Asistencia, Sí asistiré, No puedo asistir, Fecha, Hora, Ubicación, Con cariño, Estás invitado/a). English invitation renders 'Dear', 'Confirm Your Attendance', \"Yes, I'll attend\". Language dropdowns on /event/new (testid language-select) and /create (testid public-language-select) both show English + Español. Feature working end-to-end.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "InvitationPage (ES)", "issues": ["Date renders as 'Lunes, 20 De Julio De 2026' — CSS text-transform: capitalize is capitalizing the preposition 'de'. In Spanish natural style it should be 'lunes, 20 de julio de 2026'. Minor i18n polish, not a blocker."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_language_features.py",
+    "/app/test_reports/pytest/pytest_language.xml"
+  ],
+  "action_items": [
+    "(Optional polish) Remove CSS text-transform: capitalize on date label for ES, or format Spanish date without toLocaleDateString capitalization so it reads 'lunes, 20 de julio de 2026' instead of 'Lunes, 20 De Julio De 2026'."
+  ],
+  "critical_code_review_comments": [
+    "Event model fix (language: str = 'en') is correct and resolves the root-cause from iteration_4. EventUpdate correctly uses Optional[str].",
+    "send_invitation_email, send_all_invitations, send_dashboard_email all read event.get('language','en') and work now that language persists.",
+    "Consider dropping ConfigDict(extra='ignore') on Event during development — it previously masked the silent-drop bug.",
+    "Date formatting in InvitationPage uses toLocaleDateString + capitalize CSS; recommend passing formatted string directly (all-lowercase for es-ES) to respect Spanish typographic conventions."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_language_features.py (added test_update_event_language_field)"
+  ],
+  "success_rate": {
+    "backend": "100% (7/7 language tests passing)",
+    "frontend": "100% (EN and ES invitation pages render correct translations; both language dropdowns function)"
+  },
+  "test_credentials": {
+    "panel_password": "Emilyyh56%"
+  },
+  "seed_data_creation": "Test events with TEST_ prefix are created during each run and deleted during cleanup (both pytest fixture and playwright inline cleanup).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Multi-language feature verified end-to-end in iteration_5. Backend persists and returns event.language on all Event endpoints including /api/invitation/{unique_link}. Frontend InvitationPage, EventFormPage and PublicCreatePage all honour the language field. If future tests need to create Spanish events use: POST /api/events with {language:'es', ...}. To inspect invitation UI, dismiss the music overlay via testid start-without-music-btn. Only remaining nit is cosmetic Spanish date capitalization.",
+  "rca of the issue": "Previously-fixed in iteration_4: Event Pydantic model (server.py:108) and EventUpdate (line 88) now declare `language` so ConfigDict(extra='ignore') no longer drops the field. Verified via 7 automated pytest cases and live Playwright rendering of a real /invitation/{link} page."
+}

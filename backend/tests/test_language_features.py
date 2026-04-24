@@ -104,3 +104,24 @@ class TestEventLanguage:
         assert len(found) > 0, "Created events not in list"
         for e in found:
             assert "language" in e, f"Event {e.get('name')} missing language field"
+
+    def test_update_event_language_field(self):
+        # Create with en, update to es
+        payload = _make_payload("TEST_Update_Lang", language="en")
+        r = requests.post(f"{BASE_URL}/api/events", json=payload, timeout=15)
+        assert r.status_code == 200
+        event_id = r.json()["id"]
+        created_event_ids.append(event_id)
+        assert r.json()["language"] == "en"
+
+        upd = requests.put(
+            f"{BASE_URL}/api/events/{event_id}",
+            json={"language": "es"},
+            timeout=15,
+        )
+        assert upd.status_code == 200, upd.text
+        assert upd.json()["language"] == "es", upd.json()
+
+        # GET verifies persistence
+        g = requests.get(f"{BASE_URL}/api/events/{event_id}", timeout=15)
+        assert g.json()["language"] == "es"

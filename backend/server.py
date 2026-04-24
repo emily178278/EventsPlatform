@@ -85,6 +85,7 @@ class EventUpdate(BaseModel):
     decline_message: Optional[str] = None
     background_music: Optional[str] = None
     custom_questions: Optional[List[CustomQuestion]] = None
+    language: Optional[str] = None
 
 class Event(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -104,6 +105,7 @@ class Event(BaseModel):
     decline_message: str = "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!"
     background_music: str = ""
     custom_questions: List[CustomQuestion] = []
+    language: str = "en"
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
     @model_validator(mode='after')
