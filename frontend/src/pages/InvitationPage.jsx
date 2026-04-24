@@ -73,7 +73,7 @@ export default function InvitationPage() {
       const response = await axios.get(`${API}/invitation/${uniqueLink}`);
       setInvitation(response.data);
       
-      if (response.data.guest.rsvp_status !== "pending") {
+      if (response.data.guest.rsvp_status === "confirmed" || response.data.guest.rsvp_status === "declined") {
         setRsvpForm({
           attending: response.data.guest.rsvp_status === "confirmed",
           num_guests: response.data.guest.confirmed_guests || 1,
@@ -146,7 +146,7 @@ export default function InvitationPage() {
   }
 
   const { guest, event } = invitation;
-  const hasResponded = guest.rsvp_status !== "pending";
+  const hasResponded = guest.rsvp_status === "confirmed" || guest.rsvp_status === "declined";
 
   // Music prompt overlay
   if (showMusicPrompt && event.background_music) {
