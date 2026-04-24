@@ -251,7 +251,10 @@ export default function EventDashboard() {
 
   const openWhatsApp = async (guest) => {
     const invitationUrl = `${FRONTEND_URL}/api/i/${guest.unique_link}`;
-    const message = `Hi ${guest.name}! You're invited to ${event?.name || "our event"}. Please confirm your attendance here: ${invitationUrl}`;
+    const lang = event?.language || "en";
+    const message = lang === "es"
+      ? `Hola ${guest.name}! Estás invitado/a a ${event?.name || "nuestro evento"}. Por favor confirma tu asistencia aquí: ${invitationUrl}`
+      : `Hi ${guest.name}! You're invited to ${event?.name || "our event"}. Please confirm your attendance here: ${invitationUrl}`;
     const phone = guest.phone.replace(/[^0-9+]/g, "");
     const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
     window.open(waUrl, "_blank");

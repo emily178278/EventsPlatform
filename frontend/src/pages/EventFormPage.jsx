@@ -1,13 +1,20 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import { ArrowLeft, Upload, Plus, Trash2, Link as LinkIcon, X, Music, Play, Pause, HelpCircle } from "lucide-react";
+import { ArrowLeft, Upload, Plus, Trash2, Link as LinkIcon, X, Music, Play, Pause, HelpCircle, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -34,6 +41,7 @@ export default function EventFormPage() {
     couple_names: "",
     invitation_image: "",
     background_music: "",
+    language: "en",
     congratulations_message: "Thank you for confirming your attendance! We look forward to celebrating with you.",
     decline_message: "We're sorry you can't make it. Wishing you all the best!",
     registry: [],
@@ -61,6 +69,7 @@ export default function EventFormPage() {
         couple_names: event.couple_names || "",
         invitation_image: event.invitation_image || "",
         background_music: event.background_music || "",
+        language: event.language || "en",
         congratulations_message: event.congratulations_message || "",
         decline_message: event.decline_message || "",
         registry: event.registry || [],
@@ -341,6 +350,28 @@ export default function EventFormPage() {
                     ? "Leave empty to keep current password. This password protects access to the event admin panel."
                     : "Optional. If set, a password will be required to access the event admin panel."
                   }
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-stone-600 uppercase tracking-wide flex items-center gap-2">
+                  <Globe className="w-4 h-4" />
+                  Guest Language
+                </Label>
+                <Select
+                  value={formData.language}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, language: value }))}
+                >
+                  <SelectTrigger data-testid="language-select" className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400">
+                    <SelectValue placeholder="Select language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="es">Español</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-stone-500">
+                  This sets the language for the guest invitation page, emails, and WhatsApp messages.
                 </p>
               </div>
             </CardContent>

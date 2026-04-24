@@ -1,13 +1,20 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import { ArrowLeft, Upload, Plus, Trash2, X, Music, Play, Pause, HelpCircle, Link as LinkIcon, Copy, CheckCircle, Mail, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Upload, Plus, Trash2, X, Music, Play, Pause, HelpCircle, Link as LinkIcon, Copy, CheckCircle, Mail, AlertTriangle, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -42,6 +49,7 @@ export default function PublicCreatePage() {
     couple_names: "",
     invitation_image: "",
     background_music: "",
+    language: "en",
     congratulations_message: "Thank you for confirming your attendance! We look forward to celebrating with you.",
     decline_message: "We're sorry you can't make it. Wishing you all the best!",
     registry: [],
@@ -422,6 +430,28 @@ export default function PublicCreatePage() {
                 <Label htmlFor="password" className="text-sm font-medium text-stone-600 uppercase tracking-wide">Event Password</Label>
                 <Input id="password" name="password" type="password" data-testid="public-event-password" value={formData.password} onChange={handleChange} placeholder="Optional - protect event access" className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400" />
                 <p className="text-xs text-stone-500">Optional. If set, a password will be required to access the event admin panel.</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-stone-600 uppercase tracking-wide flex items-center gap-2">
+                  <Globe className="w-4 h-4" />
+                  Guest Language
+                </Label>
+                <Select
+                  value={formData.language}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, language: value }))}
+                >
+                  <SelectTrigger data-testid="public-language-select" className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400">
+                    <SelectValue placeholder="Select language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="es">Español</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-stone-500">
+                  This sets the language for the guest invitation page, emails, and WhatsApp messages.
+                </p>
               </div>
             </CardContent>
           </Card>

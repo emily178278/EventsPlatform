@@ -63,6 +63,7 @@ class EventCreate(BaseModel):
     location: LocationModel
     password: Optional[str] = None
     creator_email: str = ""
+    language: str = "en"
     registry: List[RegistryItem] = []
     invitation_image: str = ""  # Base64 or URL
     couple_names: str = ""
@@ -174,6 +175,40 @@ class TokenGenerateRequest(BaseModel):
 
 # ==================== HELPER FUNCTIONS ====================
 
+EMAIL_TRANSLATIONS = {
+    "en": {
+        "you_are_invited_to": "You are invited to",
+        "dear": "Dear",
+        "rsvp_prompt": "You are cordially invited to celebrate with us. Please confirm your attendance by clicking the button below.",
+        "view_invitation": "View Invitation & RSVP",
+        "event_ready": "Your event is ready!",
+        "event_created": "Your event <strong>{name}</strong> has been successfully created.",
+        "dashboard_info": "This is your event dashboard link &mdash; save it so you can come back anytime to manage your event, track RSVPs, and make updates:",
+        "go_to_dashboard": "Go to Event Dashboard",
+        "help_contact": "If you need any help, don't hesitate to contact us at",
+        "email_subject_invite": "You're Invited: {name}",
+        "email_subject_ready": "Your event is ready: {name}",
+        "with_love": "With love",
+    },
+    "es": {
+        "you_are_invited_to": "Estás invitado/a a",
+        "dear": "Querido/a",
+        "rsvp_prompt": "Estás cordialmente invitado/a a celebrar con nosotros. Por favor confirma tu asistencia haciendo click en el botón de abajo.",
+        "view_invitation": "Ver Invitación y Confirmar",
+        "event_ready": "¡Tu evento está listo!",
+        "event_created": "Tu evento <strong>{name}</strong> ha sido creado exitosamente.",
+        "dashboard_info": "Este es el link de tu panel de evento &mdash; guárdalo para que puedas volver en cualquier momento a gestionar tu evento, ver las confirmaciones y hacer cambios:",
+        "go_to_dashboard": "Ir al Panel del Evento",
+        "help_contact": "Si necesitas ayuda, no dudes en contactarnos en",
+        "email_subject_invite": "Estás Invitado/a: {name}",
+        "email_subject_ready": "Tu evento está listo: {name}",
+        "with_love": "Con cariño",
+    }
+}
+
+def get_t(lang: str) -> dict:
+    return EMAIL_TRANSLATIONS.get(lang, EMAIL_TRANSLATIONS["en"])
+
 def generate_slug(text: str) -> str:
     text = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode('ascii')
     text = text.lower().strip()
@@ -279,6 +314,7 @@ async def create_event(event_data: EventCreate):
         password_hash=pwd_hash,
         has_password=has_pwd,
         creator_email=event_data.creator_email,
+        language=event_data.language,
         registry=event_data.registry,
         invitation_image=event_data.invitation_image,
         couple_names=event_data.couple_names,
@@ -632,11 +668,16 @@ async def send_invitation_email(event_id: str, data: SendEmailRequest):
     if not guest.get("email"):
         raise HTTPException(status_code=400, detail="Guest has no email address")
     
-    # Format date
+    lang = event.get("language", "en")
+    t = get_t(lang)
+    
     event_date = event.get("date", "")
     event_time = event.get("time", "")
     location_title = event.get("location", {}).get("title", "")
     location_subtitle = event.get("location", {}).get("subtitle", "")
+    date_label = "Fecha" if lang == "es" else "Date"
+    time_label = "Hora" if lang == "es" else "Time"
+    location_label = "Ubicación" if lang == "es" else "Location"
     
     html_content = f"""
     <!DOCTYPE html>
@@ -657,14 +698,14 @@ async def send_invitation_email(event_id: str, data: SendEmailRequest):
                         </tr>
                         <tr>
                             <td style="padding: 20px 40px 20px; text-align: center;">
-                                <p style="color: #78716c; font-style: italic; margin: 0 0 10px;">You are invited to</p>
+                                <p style="color: #78716c; font-style: italic; margin: 0 0 10px;">{t["you_are_invited_to"]}</p>
                                 <h1 style="color: #1c1917; font-size: 32px; margin: 0; font-weight: normal;">{event.get("name", "")}</h1>
                                 {f'<p style="color: #57534e; font-style: italic; margin: 10px 0 0;">{event.get("couple_names", "")}</p>' if event.get("couple_names") else ''}
                             </td>
                         </tr>
                         <tr>
                             <td style="padding: 20px 40px; text-align: center;">
-                                <p style="color: #78716c; margin: 0;">Dear</p>
+                                <p style="color: #78716c; margin: 0;">{t["dear"]}</p>
                                 <h2 style="color: #1c1917; font-size: 24px; margin: 5px 0 20px;">{guest.get("name", "")}</h2>
                             </td>
                         </tr>
@@ -673,17 +714,17 @@ async def send_invitation_email(event_id: str, data: SendEmailRequest):
                                 <table width="100%" cellpadding="15" cellspacing="0" style="background-color: #f5f5f4; border-radius: 12px;">
                                     <tr>
                                         <td align="center" style="border-bottom: 1px solid #e7e5e4;">
-                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Date</p>
+                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">{date_label}</p>
                                             <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{event_date}</p>
                                         </td>
                                         <td align="center" style="border-bottom: 1px solid #e7e5e4;">
-                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Time</p>
+                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">{time_label}</p>
                                             <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{event_time}</p>
                                         </td>
                                     </tr>
                                     {f'''<tr>
                                         <td colspan="2" align="center">
-                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Location</p>
+                                            <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">{location_label}</p>
                                             <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{location_title}</p>
                                             {f'<p style="color: #78716c; font-size: 14px; margin: 5px 0 0;">{location_subtitle}</p>' if location_subtitle else ''}
                                         </td>
@@ -693,12 +734,12 @@ async def send_invitation_email(event_id: str, data: SendEmailRequest):
                         </tr>
                         <tr>
                             <td style="padding: 30px 40px; text-align: center;">
-                                <a href="{data.invitation_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">View Invitation & RSVP</a>
+                                <a href="{data.invitation_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">{t["view_invitation"]}</a>
                             </td>
                         </tr>
                         <tr>
                             <td style="padding: 20px 40px 40px; text-align: center;">
-                                <p style="color: #a8a29e; font-style: italic; margin: 0;">With love, {event.get("couple_names", "the couple")}</p>
+                                <p style="color: #a8a29e; font-style: italic; margin: 0;">{t["with_love"]}, {event.get("couple_names", "the couple")}</p>
                             </td>
                         </tr>
                     </table>
@@ -712,7 +753,7 @@ async def send_invitation_email(event_id: str, data: SendEmailRequest):
     params = {
         "from": SENDER_EMAIL,
         "to": [guest.get("email")],
-        "subject": f"You're Invited: {event.get('name', 'Event Invitation')}",
+        "subject": t["email_subject_invite"].format(name=event.get('name', 'Event Invitation')),
         "html": html_content
     }
     
@@ -742,6 +783,11 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
     event_time = event.get("time", "")
     location_title = event.get("location", {}).get("title", "")
     location_subtitle = event.get("location", {}).get("subtitle", "")
+    lang = event.get("language", "en")
+    t = get_t(lang)
+    date_label = "Fecha" if lang == "es" else "Date"
+    time_label = "Hora" if lang == "es" else "Time"
+    location_label = "Ubicación" if lang == "es" else "Location"
     
     sent_count = 0
     failed_count = 0
@@ -769,14 +815,14 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
                             </tr>
                             <tr>
                                 <td style="padding: 20px 40px 20px; text-align: center;">
-                                    <p style="color: #78716c; font-style: italic; margin: 0 0 10px;">You are invited to</p>
+                                    <p style="color: #78716c; font-style: italic; margin: 0 0 10px;">{t["you_are_invited_to"]}</p>
                                     <h1 style="color: #1c1917; font-size: 32px; margin: 0; font-weight: normal;">{event.get("name", "")}</h1>
                                     {f'<p style="color: #57534e; font-style: italic; margin: 10px 0 0;">{event.get("couple_names", "")}</p>' if event.get("couple_names") else ''}
                                 </td>
                             </tr>
                             <tr>
                                 <td style="padding: 20px 40px; text-align: center;">
-                                    <p style="color: #78716c; margin: 0;">Dear</p>
+                                    <p style="color: #78716c; margin: 0;">{t["dear"]}</p>
                                     <h2 style="color: #1c1917; font-size: 24px; margin: 5px 0 20px;">{guest.get("name", "")}</h2>
                                 </td>
                             </tr>
@@ -785,17 +831,17 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
                                     <table width="100%" cellpadding="15" cellspacing="0" style="background-color: #f5f5f4; border-radius: 12px;">
                                         <tr>
                                             <td align="center" style="border-bottom: 1px solid #e7e5e4;">
-                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Date</p>
+                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">{date_label}</p>
                                                 <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{event_date}</p>
                                             </td>
                                             <td align="center" style="border-bottom: 1px solid #e7e5e4;">
-                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Time</p>
+                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">{time_label}</p>
                                                 <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{event_time}</p>
                                             </td>
                                         </tr>
                                         {f'''<tr>
                                             <td colspan="2" align="center">
-                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">Location</p>
+                                                <p style="color: #78716c; font-size: 12px; text-transform: uppercase; margin: 0;">{location_label}</p>
                                                 <p style="color: #1c1917; font-size: 16px; margin: 5px 0 0;">{location_title}</p>
                                                 {f'<p style="color: #78716c; font-size: 14px; margin: 5px 0 0;">{location_subtitle}</p>' if location_subtitle else ''}
                                             </td>
@@ -805,12 +851,12 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
                             </tr>
                             <tr>
                                 <td style="padding: 30px 40px; text-align: center;">
-                                    <a href="{invitation_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">View Invitation & RSVP</a>
+                                    <a href="{invitation_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">{t["view_invitation"]}</a>
                                 </td>
                             </tr>
                             <tr>
                                 <td style="padding: 20px 40px 40px; text-align: center;">
-                                    <p style="color: #a8a29e; font-style: italic; margin: 0;">With love, {event.get("couple_names", "the couple")}</p>
+                                    <p style="color: #a8a29e; font-style: italic; margin: 0;">{t["with_love"]}, {event.get("couple_names", "")}</p>
                                 </td>
                             </tr>
                         </table>
@@ -824,7 +870,7 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
         params = {
             "from": SENDER_EMAIL,
             "to": [guest.get("email")],
-            "subject": f"You're Invited: {event.get('name', 'Event Invitation')}",
+            "subject": t["email_subject_invite"].format(name=event.get('name', 'Event Invitation')),
             "html": html_content
         }
         
@@ -857,6 +903,8 @@ async def send_dashboard_email(event_id: str, data: SendDashboardEmailRequest):
     couple = event.get("couple_names", "")
     event_date = event.get("date", "")
     event_time = event.get("time", "")
+    lang = event.get("language", "en")
+    t = get_t(lang)
 
     html_content = f"""
     <!DOCTYPE html>
@@ -877,14 +925,14 @@ async def send_dashboard_email(event_id: str, data: SendDashboardEmailRequest):
                         </tr>
                         <tr>
                             <td style="padding: 20px 40px 20px; text-align: center;">
-                                <h1 style="color: #1c1917; font-size: 28px; margin: 0; font-weight: normal;">Your event is ready!</h1>
+                                <h1 style="color: #1c1917; font-size: 28px; margin: 0; font-weight: normal;">{t["event_ready"]}</h1>
                                 {f'<p style="color: #57534e; font-size: 20px; font-style: italic; margin: 10px 0 0;">{couple}</p>' if couple else ''}
                             </td>
                         </tr>
                         <tr>
                             <td style="padding: 10px 40px 20px; text-align: center;">
                                 <p style="color: #78716c; margin: 0; line-height: 1.6;">
-                                    Your event <strong>{event_name}</strong> has been successfully created.
+                                    {t["event_created"].format(name=event_name)}
                                 </p>
                                 {f'<p style="color: #a8a29e; margin: 8px 0 0;">{event_date} &middot; {event_time}</p>' if event_date else ''}
                             </td>
@@ -894,7 +942,7 @@ async def send_dashboard_email(event_id: str, data: SendDashboardEmailRequest):
                                 <table width="100%" cellpadding="20" cellspacing="0" style="background-color: #f5f5f4; border-radius: 12px;">
                                     <tr>
                                         <td>
-                                            <p style="color: #57534e; margin: 0 0 10px; font-size: 14px;">This is your event dashboard link &mdash; save it so you can come back anytime to manage your event, track RSVPs, and make updates:</p>
+                                            <p style="color: #57534e; margin: 0 0 10px; font-size: 14px;">{t["dashboard_info"]}</p>
                                             <p style="color: #1c1917; margin: 0; word-break: break-all; font-size: 14px; font-family: monospace; background: #ffffff; padding: 10px; border-radius: 8px;">{data.dashboard_url}</p>
                                         </td>
                                     </tr>
@@ -903,13 +951,13 @@ async def send_dashboard_email(event_id: str, data: SendDashboardEmailRequest):
                         </tr>
                         <tr>
                             <td style="padding: 0 40px 30px; text-align: center;">
-                                <a href="{data.dashboard_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">Go to Event Dashboard</a>
+                                <a href="{data.dashboard_url}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 50px; font-size: 16px;">{t["go_to_dashboard"]}</a>
                             </td>
                         </tr>
                         <tr>
                             <td style="padding: 0 40px 40px; text-align: center;">
                                 <p style="color: #a8a29e; font-size: 13px; margin: 0; line-height: 1.5;">
-                                    If you need any help, don't hesitate to contact us at<br>
+                                    {t["help_contact"]}<br>
                                     <a href="mailto:contact@events.snapdigital.com.au" style="color: #78716c;">contact@events.snapdigital.com.au</a>
                                 </p>
                             </td>
@@ -925,7 +973,7 @@ async def send_dashboard_email(event_id: str, data: SendDashboardEmailRequest):
     params = {
         "from": SENDER_EMAIL,
         "to": [data.creator_email],
-        "subject": f"Your event is ready: {event_name}",
+        "subject": t["email_subject_ready"].format(name=event_name),
         "html": html_content
     }
 

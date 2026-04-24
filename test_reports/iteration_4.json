@@ -1,0 +1,60 @@
+{
+  "summary": "Tested multi-language feature. FRONTEND UI OK (Language dropdown visible on both /create and /event/new with English+Español options, testids public-language-select and language-select present). BACKEND CRITICAL: Event Pydantic model is missing the `language` field, so `language` is silently dropped on create and never returned on any GET. All 6 backend language tests fail. Since InvitationPage, EventDashboard WhatsApp text, and send_invitation_email all derive translations from `event.language`, the entire language feature is end-to-end broken despite frontend+email-translation dict being correctly implemented.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/events, GET /api/events, GET /api/events/{id}, GET /api/invitation/{unique_link}",
+        "issue": "Event model (server.py lines 89-113) does NOT declare `language: str = 'en'`. ConfigDict(extra='ignore') causes the language kwarg passed at line 317 (`language=event_data.language`) to be silently dropped. Result: language is never persisted to MongoDB and never returned in any response. Breaks InvitationPage translations, EventDashboard WhatsApp message language selection, and translated send-invitation/send-dashboard emails because they all read event.language which is undefined.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "PUT /api/events/{event_id}",
+        "issue": "EventUpdate model (lines 75-87) also missing optional `language` field, so editing an event cannot change its language.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Create event with Spanish -> view invitation page",
+        "issue": "Frontend sends language='es' correctly, but because backend drops it, event.language returns as undefined. InvitationPage, toast translations, WhatsApp message in EventDashboard, and localized emails will all fall back to English. Cannot be validated end-to-end until backend Event/EventUpdate models include `language`.",
+        "affected_selectors": ["public-language-select", "language-select"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_language_features.py",
+    "/app/test_reports/pytest/pytest_language.xml"
+  ],
+  "action_items": [
+    "Add `language: str = 'en'` to the Event model in /app/backend/server.py (around line 99, after creator_email).",
+    "Add `language: Optional[str] = None` to the EventUpdate model so language can be edited.",
+    "(Optional) Consider a one-time migration to backfill existing events with language='en' so GET returns a value, though Pydantic default on read will usually handle this.",
+    "After fix, re-run /app/backend/tests/test_language_features.py (expected 6/6 pass) and then verify InvitationPage shows Spanish strings (Querido/a, Sí, asistiré, Con cariño) when event.language='es'."
+  ],
+  "critical_code_review_comments": [
+    "Event & EventUpdate Pydantic models missing `language` field - root cause of feature regression. EventCreate has it (line 66) but the stored model doesn't.",
+    "`extra='ignore'` masks this kind of field-drop bug silently - consider temporarily using `extra='allow'` or removing the ignore during dev to catch schema mismatches.",
+    "No request-level test existed before shipping this feature; add a smoke test asserting POST response JSON contains `language` to prevent regressions.",
+    "send_invitation_email / send_all_invitations / send_dashboard_email all call event.get('language', 'en') which will permanently return 'en' today, so translated email flows are effectively dead code until the model fix lands."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_language_features.py (new)"
+  ],
+  "success_rate": {
+    "backend": "0% (0/6 language tests passing)",
+    "frontend": "100% (UI language selector renders and updates correctly on both /create and /event/new)"
+  },
+  "test_credentials": {
+    "panel_password": "Emilyyh56%"
+  },
+  "seed_data_creation": "Test events TEST_ES_Event etc are created during the test run; fixture cleanup deletes them, but since language isn't persisted the create still succeeds so some TEST_ events may linger if a prior failed run aborted before teardown - safe to ignore.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "After the main agent adds `language` to Event and EventUpdate models, re-run /app/backend/tests/test_language_features.py (all 6 should pass). Then UI test the invitation page: POST /api/events with language='es' + create guest + open /invitation/{unique_link} and assert Spanish strings (Querido/a, Confirma tu Asistencia, Sí asistiré, No puedo asistir, Con cariño). Also verify WhatsApp Share button in EventDashboard yields 'Hola ... Estás invitado/a' when event.language='es'. Frontend testids: public-language-select (/create), language-select (/event/new). Options are rendered via Shadcn Select with role=option and texts 'English' / 'Español'.",
+  "rca of the issue": "Root cause: /app/backend/server.py Event model (line 89-113) does not declare `language`. POST /api/events does `Event(language=event_data.language, ...)` at line 317, but ConfigDict(extra='ignore') silently drops unknown kwargs, so language is never added to the document stored in MongoDB. Consequently every GET path returning an Event never includes language. Reproduction: `curl -X POST $BASE/api/events -d '{...,\"language\":\"es\"}'` - response JSON has no `language` key. Mitigation: add `language: str = 'en'` to Event model and `language: Optional[str] = None` to EventUpdate."
+}
