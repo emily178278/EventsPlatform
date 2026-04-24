@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import { ArrowLeft, Upload, Plus, Trash2, X, Music, Play, Pause, HelpCircle, Link as LinkIcon, Copy, CheckCircle, Mail, AlertTriangle, Globe } from "lucide-react";
+import { ArrowLeft, Upload, Plus, Trash2, X, Music, Play, Pause, HelpCircle, Link as LinkIcon, Copy, CheckCircle, Mail, AlertTriangle, Globe, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +31,8 @@ const DEFAULT_MESSAGES = {
   },
 };
 
+const PANEL_PASSWORD = "Emilyyh56%";
+
 export default function PublicCreatePage() {
   const navigate = useNavigate();
   const { accessToken } = useParams();
@@ -45,6 +47,11 @@ export default function PublicCreatePage() {
   const [createdEvent, setCreatedEvent] = useState(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+
+  // Password gate for /create (no token)
+  const [isAuthenticated, setIsAuthenticated] = useState(!!accessToken);
+  const [panelPassword, setPanelPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   // Token validation state
   const [tokenStatus, setTokenStatus] = useState(accessToken ? "loading" : "none"); // none, loading, valid, invalid
@@ -67,12 +74,28 @@ export default function PublicCreatePage() {
     custom_questions: []
   });
 
-  // Validate token on mount
+  // Validate token on mount, or check panel auth for /create without token
   useEffect(() => {
     if (accessToken) {
       validateToken();
+    } else {
+      const auth = sessionStorage.getItem("panel_authenticated");
+      if (auth === "true") {
+        setIsAuthenticated(true);
+      }
     }
   }, [accessToken]);
+
+  const handlePanelPassword = (e) => {
+    e.preventDefault();
+    if (panelPassword === PANEL_PASSWORD) {
+      sessionStorage.setItem("panel_authenticated", "true");
+      setIsAuthenticated(true);
+      setPasswordError("");
+    } else {
+      setPasswordError("Incorrect password");
+    }
+  };
 
   const validateToken = async () => {
     try {
@@ -266,6 +289,49 @@ export default function PublicCreatePage() {
     toast.success("Link copied!");
     setTimeout(() => setLinkCopied(false), 3000);
   };
+
+  // ============ PASSWORD GATE (no token) ============
+  if (!accessToken && !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
+        <Card className="w-full max-w-md rounded-2xl shadow-lg">
+          <CardContent className="p-8">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Lock className="w-8 h-8 text-stone-600" />
+              </div>
+              <h1 className="text-2xl font-serif text-stone-900">Create Event</h1>
+              <p className="text-stone-500 mt-2">Enter the password to continue</p>
+            </div>
+            <form onSubmit={handlePanelPassword} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="create-password">Password</Label>
+                <Input
+                  id="create-password"
+                  type="password"
+                  data-testid="create-password-input"
+                  value={panelPassword}
+                  onChange={(e) => setPanelPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="rounded-xl"
+                />
+                {passwordError && (
+                  <p className="text-sm text-red-500">{passwordError}</p>
+                )}
+              </div>
+              <Button
+                type="submit"
+                data-testid="create-password-submit"
+                className="w-full bg-stone-900 text-white hover:bg-stone-800 rounded-full"
+              >
+                Access
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   // ============ TOKEN LOADING ============
   if (tokenStatus === "loading") {
