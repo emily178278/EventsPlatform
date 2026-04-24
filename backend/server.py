@@ -524,8 +524,7 @@ async def invitation_og_redirect(unique_link: str):
     <meta http-equiv="refresh" content="0;url={frontend_url}" />
     <title>{title}</title>
 </head>
-<body>
-    <p>Redirecting to your invitation...</p>
+<body style="margin:0;padding:0;">
     <script>window.location.href = "{frontend_url}";</script>
 </body>
 </html>"""

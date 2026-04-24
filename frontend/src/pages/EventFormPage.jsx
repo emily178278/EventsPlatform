@@ -25,8 +25,8 @@ const DEFAULT_MESSAGES = {
     decline_message: "We're sorry you can't make it. Wishing you all the best!",
   },
   es: {
-    congratulations_message: "¡Gracias por confirmar tu asistencia! Los esperamos con mucha ilusión.",
-    decline_message: "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!",
+    congratulations_message: "¡Gracias por confirmar tu asistencia! Te esperamos con mucha ilusión.",
+    decline_message: "Lamentamos que no puedas acompañarnos. Esperamos verte muy pronto.",
   },
 };
 
