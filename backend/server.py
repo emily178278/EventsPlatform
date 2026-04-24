@@ -1,5 +1,5 @@
 from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, HTMLResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -451,6 +451,62 @@ async def mark_guest_sent(event_id: str, guest_id: str):
     return {"success": True}
 
 # ==================== PUBLIC INVITATION ROUTES ====================
+
+@api_router.get("/i/{unique_link}", response_class=HTMLResponse)
+async def invitation_og_redirect(unique_link: str):
+    guest = await db.guests.find_one({"unique_link": unique_link}, {"_id": 0})
+    event = None
+    if guest:
+        event = await db.events.find_one({"id": guest["event_id"]}, {"_id": 0, "password_hash": 0})
+    
+    title = event.get("name", "You're Invited") if event else "You're Invited"
+    couple = event.get("couple_names", "") if event else ""
+    event_id = event.get("id", "") if event else ""
+    
+    # Use event image endpoint if image exists, otherwise logo
+    has_image = bool(event.get("invitation_image")) if event else False
+    og_image = f"https://events-dashboard.snapdigital.com.au/api/events/{event_id}/image" if has_image else "https://events-dashboard.snapdigital.com.au/logo-snapevents.png"
+    
+    og_description = f"{couple} - You're invited! Open to view your invitation and RSVP." if couple else "You're invited! Open to view your invitation and RSVP."
+    
+    frontend_url = f"/invitation/{unique_link}"
+    
+    html = f"""<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta property="og:title" content="{title}" />
+    <meta property="og:description" content="{og_description}" />
+    <meta property="og:image" content="{og_image}" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{title}" />
+    <meta name="twitter:description" content="{og_description}" />
+    <meta name="twitter:image" content="{og_image}" />
+    <meta http-equiv="refresh" content="0;url={frontend_url}" />
+    <title>{title}</title>
+</head>
+<body>
+    <p>Redirecting to your invitation...</p>
+    <script>window.location.href = "{frontend_url}";</script>
+</body>
+</html>"""
+    return HTMLResponse(content=html)
+
+@api_router.get("/events/{event_id}/image")
+async def get_event_image(event_id: str):
+    event = await db.events.find_one({"id": event_id}, {"_id": 0})
+    if not event or not event.get("invitation_image"):
+        raise HTTPException(status_code=404, detail="Image not found")
+    
+    image_data = event["invitation_image"]
+    if image_data.startswith("data:"):
+        header, encoded = image_data.split(",", 1)
+        mime_type = header.split(":")[1].split(";")[0]
+        image_bytes = base64.b64decode(encoded)
+        return StreamingResponse(io.BytesIO(image_bytes), media_type=mime_type)
+    
+    raise HTTPException(status_code=404, detail="Image not found")
 
 @api_router.get("/invitation/{unique_link}")
 async def get_invitation(unique_link: str):
