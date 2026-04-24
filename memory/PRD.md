@@ -49,7 +49,7 @@ Crear un dashboard de eventos sin papel para gestionar invitaciones digitales co
 - [x] Mensajes personalizados al confirmar/declinar
 - [x] Mesa de regalos (registry) con links
 - [x] Ubicación con título y subtítulo
-- [x] Estadísticas en tiempo real (total, confirmados, pendientes, unsent)
+- [x] Estadísticas en tiempo real (Invitations, Confirmed, Pending, Total Guests)
 - [x] Filtros por estado (all, confirmed, pending, declined, unsent)
 - [x] Búsqueda de invitados
 - [x] Música de fondo en invitaciones
@@ -67,26 +67,13 @@ Crear un dashboard de eventos sin papel para gestionar invitaciones digitales co
   - Fecha formateada con locale correcto (es-ES / en-US)
   - Mensajes de WhatsApp traducidos según idioma del evento
   - Plantillas de email traducidas (invitación, dashboard, bulk)
+  - **Mensajes por defecto de confirmación/decline se actualizan automáticamente al cambiar idioma**
+- [x] Stats dashboard: "Total Guests" en vez de "Unsent" en tarjetas principales
 
 ## DB Schema
 - `events`: {id, slug, name, date, time, location, password_hash, has_password, creator_email, language, registry, invitation_image, couple_names, congratulations_message, decline_message, background_music, custom_questions, created_at}
 - `guests`: {id, event_id, name, email, phone, notes, max_guests, unique_link, rsvp_status, confirmed_guests, congratulations_response, question_answers, responded_at}
 - `tokens`: {token, order_id, customer_email, customer_name, used, used_at, event_id, expires_at, created_at}
-
-## Key API Endpoints
-- POST /api/events (create)
-- PUT /api/events/{id} (update)
-- GET /api/events/{id} (get)
-- GET /api/events/by-slug/{slug}
-- POST /api/events/{id}/guests (add guest)
-- POST /api/events/{id}/send-invitation (single email)
-- POST /api/events/{id}/send-all-invitations (bulk email)
-- POST /api/events/{id}/send-dashboard-email (creator email)
-- GET /api/invitation/{unique_link} (guest invitation data)
-- POST /api/invitation/{unique_link}/rsvp
-- GET /api/i/{unique_link} (OG tags + redirect)
-- POST /api/tokens/generate (WooCommerce webhook)
-- GET /api/tokens/{token}/validate
 
 ## Backlog - Próximas Mejoras
 ### P1 (Alta prioridad)

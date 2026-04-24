@@ -498,11 +498,11 @@ export default function EventDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center">
-                  <Mail className="w-6 h-6 text-stone-500" />
+                  <Users className="w-6 h-6 text-stone-500" />
                 </div>
                 <div>
-                  <p className="text-3xl font-serif font-bold text-stone-900">{stats?.unsent || 0}</p>
-                  <p className="text-sm text-stone-500">Unsent</p>
+                  <p className="text-3xl font-serif font-bold text-stone-900">{stats?.total_confirmed_guests || 0}</p>
+                  <p className="text-sm text-stone-500">Total Guests</p>
                 </div>
               </div>
             </CardContent>

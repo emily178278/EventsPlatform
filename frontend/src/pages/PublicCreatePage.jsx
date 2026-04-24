@@ -20,6 +20,17 @@ import { toast } from "sonner";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const FRONTEND_URL = window.location.origin;
 
+const DEFAULT_MESSAGES = {
+  en: {
+    congratulations_message: "Thank you for confirming your attendance! We look forward to celebrating with you.",
+    decline_message: "We're sorry you can't make it. Wishing you all the best!",
+  },
+  es: {
+    congratulations_message: "¡Gracias por confirmar tu asistencia! Los esperamos con mucha ilusión.",
+    decline_message: "Lamentamos que no puedas acompañarnos. ¡Te enviamos un abrazo y nuestros mejores deseos!",
+  },
+};
+
 export default function PublicCreatePage() {
   const navigate = useNavigate();
   const { accessToken } = useParams();
@@ -439,7 +450,20 @@ export default function PublicCreatePage() {
                 </Label>
                 <Select
                   value={formData.language}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, language: value }))}
+                  onValueChange={(value) => {
+                    setFormData(prev => {
+                      const updated = { ...prev, language: value };
+                      const allDefaults = Object.values(DEFAULT_MESSAGES).map(m => m.congratulations_message);
+                      if (!prev.congratulations_message || allDefaults.includes(prev.congratulations_message)) {
+                        updated.congratulations_message = DEFAULT_MESSAGES[value].congratulations_message;
+                      }
+                      const allDeclineDefaults = Object.values(DEFAULT_MESSAGES).map(m => m.decline_message);
+                      if (!prev.decline_message || allDeclineDefaults.includes(prev.decline_message)) {
+                        updated.decline_message = DEFAULT_MESSAGES[value].decline_message;
+                      }
+                      return updated;
+                    });
+                  }}
                 >
                   <SelectTrigger data-testid="public-language-select" className="rounded-xl border-stone-200 focus:border-stone-400 focus:ring-stone-400">
                     <SelectValue placeholder="Select language" />
