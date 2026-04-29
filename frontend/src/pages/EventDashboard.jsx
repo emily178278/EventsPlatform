@@ -283,7 +283,17 @@ export default function EventDashboard() {
           await axios.post(`${API}/events/${eventId}/guests/${g.id}/mark-sent`);
         } catch {}
       }
-      toast.success(`Sent ${response.data.sent} invitations${response.data.failed > 0 ? `, ${response.data.failed} failed` : ''}`);
+      if (response.data.failed > 0 && response.data.errors) {
+        toast.error(
+          `Failed (${response.data.failed}): ${response.data.errors.join(", ")}`,
+          { duration: 10000 }
+        );
+        if (response.data.sent > 0) {
+          toast.success(`Sent ${response.data.sent} invitations successfully`);
+        }
+      } else {
+        toast.success(`Sent ${response.data.sent} invitations`);
+      }
       fetchGuests();
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to send invitations");
