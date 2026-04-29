@@ -760,13 +760,22 @@ async def send_invitation_email(event_id: str, data: SendEmailRequest):
     
     try:
         email = await asyncio.to_thread(resend.Emails.send, params)
+        await db.guests.update_one(
+            {"id": data.guest_id, "event_id": event_id},
+            {"$set": {"rsvp_status": "pending", "send_error": ""}}
+        )
         return {
             "success": True,
             "message": f"Invitation sent to {guest.get('email')}",
             "email_id": email.get("id")
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
+        error_msg = str(e)
+        await db.guests.update_one(
+            {"id": data.guest_id, "event_id": event_id},
+            {"$set": {"rsvp_status": "error", "send_error": error_msg}}
+        )
+        raise HTTPException(status_code=500, detail=f"Failed to send email: {error_msg}")
 
 @api_router.post("/events/{event_id}/send-all-invitations")
 async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
@@ -878,9 +887,18 @@ async def send_all_invitations(event_id: str, data: SendBulkEmailRequest):
         try:
             await asyncio.to_thread(resend.Emails.send, params)
             sent_count += 1
+            await db.guests.update_one(
+                {"id": guest.get("id"), "event_id": event_id},
+                {"$set": {"rsvp_status": "pending", "send_error": ""}}
+            )
         except Exception as e:
             failed_count += 1
-            errors.append(f"{guest.get('name')}: {str(e)}")
+            error_msg = str(e)
+            errors.append(f"{guest.get('name')}: {error_msg}")
+            await db.guests.update_one(
+                {"id": guest.get("id"), "event_id": event_id},
+                {"$set": {"rsvp_status": "error", "send_error": error_msg}}
+            )
     
     return {
         "success": True,

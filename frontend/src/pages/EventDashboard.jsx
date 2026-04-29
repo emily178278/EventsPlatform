@@ -4,12 +4,18 @@ import axios from "axios";
 import { 
   ArrowLeft, Users, UserCheck, UserX, Clock, Plus, Trash2, 
   Edit, Copy, Download, Upload, Filter, Search, ExternalLink,
-  CheckCircle, XCircle, HelpCircle, Gift, MessageCircle, Mail, Send, Phone
+  CheckCircle, XCircle, HelpCircle, Gift, MessageCircle, Mail, Send, Phone, AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -237,7 +243,6 @@ export default function EventDashboard() {
         guest_id: guest.id,
         invitation_url: invitationUrl
       });
-      await axios.post(`${API}/events/${eventId}/guests/${guest.id}/mark-sent`);
       toast.success(`Invitation sent to ${guest.email}`);
       fetchGuests();
     } catch (error) {
@@ -277,12 +282,6 @@ export default function EventDashboard() {
       const response = await axios.post(`${API}/events/${eventId}/send-all-invitations`, {
         invitation_base_url: FRONTEND_URL
       });
-      // Mark all emailed guests as sent
-      for (const g of guestsWithEmail) {
-        try {
-          await axios.post(`${API}/events/${eventId}/guests/${g.id}/mark-sent`);
-        } catch {}
-      }
       if (response.data.failed > 0 && response.data.errors) {
         toast.error(
           `Failed (${response.data.failed}): ${response.data.errors.join(", ")}`,
@@ -346,7 +345,7 @@ export default function EventDashboard() {
     return matchesFilter && matchesSearch;
   });
 
-  const getStatusBadge = (status) => {
+  const getStatusBadge = (status, sendError) => {
     switch (status) {
       case "confirmed":
         return <Badge className="bg-green-100 text-green-800 hover:bg-green-100"><CheckCircle className="w-3 h-3 mr-1" /> Confirmed</Badge>;
@@ -354,6 +353,19 @@ export default function EventDashboard() {
         return <Badge className="bg-red-100 text-red-800 hover:bg-red-100"><XCircle className="w-3 h-3 mr-1" /> Declined</Badge>;
       case "pending":
         return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100"><Clock className="w-3 h-3 mr-1" /> Pending</Badge>;
+      case "error":
+        return (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge className="bg-red-100 text-red-700 hover:bg-red-100 cursor-help"><AlertCircle className="w-3 h-3 mr-1" /> Error</Badge>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-xs">
+                <p className="text-sm">{sendError || "Unknown error"}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        );
       case "unsent":
       default:
         return <Badge className="bg-stone-100 text-stone-600 hover:bg-stone-100"><Mail className="w-3 h-3 mr-1" /> Unsent</Badge>;
@@ -656,6 +668,13 @@ export default function EventDashboard() {
                 >
                   Unsent
                 </button>
+                <button
+                  data-testid="filter-error"
+                  onClick={() => setFilter("error")}
+                  className={`filter-tab ${filter === "error" ? "active" : ""}`}
+                >
+                  Error
+                </button>
               </div>
             </div>
 
@@ -721,7 +740,7 @@ export default function EventDashboard() {
                         </td>
                         <td className="text-stone-600">{guest.email || "-"}</td>
                         <td className="text-stone-600">{guest.phone || "-"}</td>
-                        <td>{getStatusBadge(guest.rsvp_status)}</td>
+                        <td>{getStatusBadge(guest.rsvp_status, guest.send_error)}</td>
                         <td className="text-stone-600">
                           {guest.rsvp_status === "confirmed" 
                             ? `${guest.confirmed_guests} / ${guest.max_guests}`
