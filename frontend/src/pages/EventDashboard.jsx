@@ -341,7 +341,9 @@ export default function EventDashboard() {
   };
 
   const filteredGuests = guests.filter(guest => {
-    const matchesFilter = filter === "all" || guest.rsvp_status === filter;
+    const matchesFilter = filter === "all" 
+      || (filter === "unsent" && (guest.rsvp_status === "unsent" || guest.rsvp_status === "error"))
+      || guest.rsvp_status === filter;
     const matchesSearch = guest.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           guest.email.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
@@ -634,48 +636,41 @@ export default function EventDashboard() {
                   className="pl-10 rounded-full border-stone-200"
                 />
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 overflow-x-auto">
                 <button
                   data-testid="filter-all"
                   onClick={() => setFilter("all")}
-                  className={`filter-tab ${filter === "all" ? "active" : ""}`}
+                  className={`filter-tab whitespace-nowrap ${filter === "all" ? "active" : ""}`}
                 >
                   All
                 </button>
                 <button
                   data-testid="filter-confirmed"
                   onClick={() => setFilter("confirmed")}
-                  className={`filter-tab ${filter === "confirmed" ? "active" : ""}`}
+                  className={`filter-tab whitespace-nowrap ${filter === "confirmed" ? "active" : ""}`}
                 >
                   Confirmed
                 </button>
                 <button
                   data-testid="filter-pending"
                   onClick={() => setFilter("pending")}
-                  className={`filter-tab ${filter === "pending" ? "active" : ""}`}
+                  className={`filter-tab whitespace-nowrap ${filter === "pending" ? "active" : ""}`}
                 >
                   Pending
                 </button>
                 <button
                   data-testid="filter-declined"
                   onClick={() => setFilter("declined")}
-                  className={`filter-tab ${filter === "declined" ? "active" : ""}`}
+                  className={`filter-tab whitespace-nowrap ${filter === "declined" ? "active" : ""}`}
                 >
                   Declined
                 </button>
                 <button
                   data-testid="filter-unsent"
                   onClick={() => setFilter("unsent")}
-                  className={`filter-tab ${filter === "unsent" ? "active" : ""}`}
+                  className={`filter-tab whitespace-nowrap ${filter === "unsent" ? "active" : ""}`}
                 >
                   Unsent
-                </button>
-                <button
-                  data-testid="filter-error"
-                  onClick={() => setFilter("error")}
-                  className={`filter-tab ${filter === "error" ? "active" : ""}`}
-                >
-                  Error
                 </button>
               </div>
             </div>
