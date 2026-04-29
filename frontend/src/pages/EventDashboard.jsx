@@ -247,6 +247,7 @@ export default function EventDashboard() {
       fetchGuests();
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to send email");
+      fetchGuests();
     } finally {
       setSendingEmail(null);
     }
@@ -296,6 +297,7 @@ export default function EventDashboard() {
       fetchGuests();
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to send invitations");
+      fetchGuests();
     } finally {
       setSendingAll(false);
     }
@@ -361,7 +363,7 @@ export default function EventDashboard() {
                 <Badge className="bg-red-100 text-red-700 hover:bg-red-100 cursor-help"><AlertCircle className="w-3 h-3 mr-1" /> Error</Badge>
               </TooltipTrigger>
               <TooltipContent className="max-w-xs">
-                <p className="text-sm">{sendError || "Unknown error"}</p>
+                <p className="text-sm">{sendError || "Send failed"}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
