@@ -57,6 +57,7 @@ export default function EventDashboard() {
 
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState("recent"); // "recent" or "alpha"
 
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [editingGuest, setEditingGuest] = useState(null);
@@ -348,6 +349,10 @@ export default function EventDashboard() {
                           guest.email.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
+
+  const sortedGuests = sortOrder === "alpha"
+    ? [...filteredGuests].sort((a, b) => a.name.localeCompare(b.name))
+    : filteredGuests;
 
   const getStatusBadge = (status, sendError) => {
     switch (status) {
@@ -695,7 +700,16 @@ export default function EventDashboard() {
                 <table className="w-full guest-table">
                   <thead>
                     <tr className="border-b border-stone-200">
-                      <th>Name</th>
+                      <th>
+                        <button
+                          data-testid="sort-name-btn"
+                          onClick={() => setSortOrder(prev => prev === "recent" ? "alpha" : "recent")}
+                          className="flex items-center gap-1 hover:text-stone-900 transition-colors"
+                        >
+                          Name
+                          <span className="text-xs text-stone-400">{sortOrder === "alpha" ? "A-Z" : "↓"}</span>
+                        </button>
+                      </th>
                       <th>Email</th>
                       <th>Phone</th>
                       <th>Status</th>
@@ -705,7 +719,7 @@ export default function EventDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredGuests.map((guest) => (
+                    {sortedGuests.map((guest) => (
                       <tr key={guest.id} data-testid={`guest-row-${guest.id}`}>
                         <td className="font-medium text-stone-900">
                           {guest.name}
