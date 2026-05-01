@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const PANEL_PASSWORD = "Emilyyh56%";
+const PANEL_PASSWORD = "Snap123%";
 
 export default function HomePage() {
   const navigate = useNavigate();

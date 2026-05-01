@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -57,7 +58,8 @@ export default function EventDashboard() {
 
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortOrder, setSortOrder] = useState("recent"); // "recent" or "alpha"
+  const [sortOrder, setSortOrder] = useState("recent");
+  const [selectedGuests, setSelectedGuests] = useState(new Set());
 
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [editingGuest, setEditingGuest] = useState(null);
@@ -69,6 +71,10 @@ export default function EventDashboard() {
   const [sendingAll, setSendingAll] = useState(false);
   const [confirmEmailGuest, setConfirmEmailGuest] = useState(null);
   const [confirmSendAll, setConfirmSendAll] = useState(false);
+  const [confirmBulkEmail, setConfirmBulkEmail] = useState(false);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [sendingSelected, setSendingSelected] = useState(false);
+  const [deletingSelected, setDeletingSelected] = useState(false);
 
   useEffect(() => {
     resolveSlug();
@@ -206,6 +212,75 @@ export default function EventDashboard() {
     } finally {
       setDeleteGuestId(null);
     }
+  };
+
+  const toggleSelectGuest = (guestId) => {
+    setSelectedGuests(prev => {
+      const next = new Set(prev);
+      if (next.has(guestId)) next.delete(guestId);
+      else next.add(guestId);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    const visibleIds = (sortOrder === "alpha"
+      ? [...filteredGuests].sort((a, b) => a.name.localeCompare(b.name))
+      : filteredGuests
+    ).map(g => g.id);
+    if (selectedGuests.size === visibleIds.length && visibleIds.every(id => selectedGuests.has(id))) {
+      setSelectedGuests(new Set());
+    } else {
+      setSelectedGuests(new Set(visibleIds));
+    }
+  };
+
+  const sendEmailToSelected = async () => {
+    const selected = guests.filter(g => selectedGuests.has(g.id) && g.email);
+    if (selected.length === 0) {
+      toast.error("No selected guests with email");
+      return;
+    }
+    setSendingSelected(true);
+    let sent = 0, failed = 0;
+    for (const guest of selected) {
+      try {
+        const invitationUrl = `${FRONTEND_URL}/api/i/${guest.unique_link}`;
+        await axios.post(`${API}/events/${eventId}/send-invitation`, {
+          guest_id: guest.id,
+          invitation_url: invitationUrl
+        });
+        sent++;
+      } catch {
+        failed++;
+      }
+    }
+    if (failed > 0) {
+      toast.error(`${failed} email(s) failed`);
+    }
+    if (sent > 0) {
+      toast.success(`Sent ${sent} invitation(s)`);
+    }
+    setSelectedGuests(new Set());
+    fetchGuests();
+    setSendingSelected(false);
+    setConfirmBulkEmail(false);
+  };
+
+  const deleteSelectedGuests = async () => {
+    setDeletingSelected(true);
+    let deleted = 0;
+    for (const guestId of selectedGuests) {
+      try {
+        await axios.delete(`${API}/events/${eventId}/guests/${guestId}`);
+        deleted++;
+      } catch {}
+    }
+    toast.success(`${deleted} guest(s) deleted`);
+    setSelectedGuests(new Set());
+    fetchGuests();
+    setDeletingSelected(false);
+    setConfirmBulkDelete(false);
   };
 
   const copyLink = async (uniqueLink) => {
@@ -680,6 +755,45 @@ export default function EventDashboard() {
               </div>
             </div>
 
+            {/* Selection Actions Bar */}
+            {selectedGuests.size > 0 && (
+              <div className="flex items-center gap-3 mb-4 p-3 bg-stone-50 rounded-xl border border-stone-200">
+                <span className="text-sm text-stone-700 font-medium">{selectedGuests.size} selected</span>
+                <div className="flex gap-2 ml-auto">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    data-testid="bulk-send-email-btn"
+                    onClick={() => setConfirmBulkEmail(true)}
+                    disabled={sendingSelected}
+                    className="rounded-full text-blue-600 border-blue-200 hover:bg-blue-50"
+                  >
+                    <Mail className="w-4 h-4 mr-1" />
+                    {sendingSelected ? "Sending..." : "Send Email"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    data-testid="bulk-delete-btn"
+                    onClick={() => setConfirmBulkDelete(true)}
+                    disabled={deletingSelected}
+                    className="rounded-full text-red-600 border-red-200 hover:bg-red-50"
+                  >
+                    <Trash2 className="w-4 h-4 mr-1" />
+                    {deletingSelected ? "Deleting..." : "Delete"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedGuests(new Set())}
+                    className="rounded-full text-stone-500"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {/* Table */}
             {filteredGuests.length === 0 ? (
               <div className="text-center py-12 text-stone-500">
@@ -700,6 +814,13 @@ export default function EventDashboard() {
                 <table className="w-full guest-table">
                   <thead>
                     <tr className="border-b border-stone-200">
+                      <th className="w-10">
+                        <Checkbox
+                          data-testid="select-all-checkbox"
+                          checked={sortedGuests.length > 0 && selectedGuests.size === sortedGuests.length && sortedGuests.every(g => selectedGuests.has(g.id))}
+                          onCheckedChange={toggleSelectAll}
+                        />
+                      </th>
                       <th>
                         <button
                           data-testid="sort-name-btn"
